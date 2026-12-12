@@ -3,9 +3,9 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Outfit", "Work Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-editorial: "Fraunces", Georgia, Cambria, serif;
+  --font-sans: "Jost", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  --font-editorial: "Bodoni Moda", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
@@ -68,6 +68,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
     color: var(--foreground);
     text-wrap: balance;
   }
@@ -115,9 +116,10 @@
   min-height: 44px;
   border-radius: 0.875rem;
   padding: 0.75rem 1.375rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--foreground);
   background-image: var(--gradient-pastel);
   border: 1px solid rgba(79, 70, 152, 0.22);
@@ -143,9 +145,10 @@
   min-height: 44px;
   border-radius: 0.875rem;
   padding: 0.75rem 1.375rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--foreground);
   background-color: var(--background);
   border: 1px solid var(--border-strong);
@@ -216,6 +219,15 @@
   pointer-events: none;
 }
 
+/* Editorial spaced subtitle echoing @uxui_howard.le's display + clean caption hierarchy. */
+.editorial-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--accent-ink);
+}
+
 /* Animated text underline from left on hover/active. */
 .nav-link-line {
   background-image: var(--gradient-pastel);
@@ -229,6 +241,74 @@
 .nav-link-line:focus-visible,
 .nav-link-line[aria-current="true"] {
   background-size: 100% 2px;
+}
+
+/* Seamless GPU-accelerated multi-layer wave motion (2x periodic paths, transform-only). */
+@keyframes wave-flow-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes wave-flow-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wave-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.wave-track-slow {
+  animation: wave-flow-left 24s linear infinite;
+  will-change: transform;
+}
+
+.wave-track-mid {
+  animation: wave-flow-right 18s linear infinite;
+  will-change: transform;
+}
+
+.wave-track-fast {
+  animation: wave-flow-left 14s linear infinite;
+  will-change: transform;
+}
+
+.wave-ribbon-slow {
+  animation: wave-flow-left 30s linear infinite;
+  will-change: transform;
+}
+
+.wave-ribbon-reverse {
+  animation: wave-flow-right 22s linear infinite;
+  will-change: transform;
+}
+
+.wave-breathe {
+  animation: wave-breathe 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.waves-paused .wave-track-slow,
+.waves-paused .wave-track-mid,
+.waves-paused .wave-track-fast,
+.waves-paused .wave-ribbon-slow,
+.waves-paused .wave-ribbon-reverse,
+.waves-paused .wave-breathe {
+  animation-play-state: paused !important;
 }
 
 /* Lenis smooth scroll base rules. */
@@ -252,6 +332,15 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .wave-track-slow,
+  .wave-track-mid,
+  .wave-track-fast,
+  .wave-ribbon-slow,
+  .wave-ribbon-reverse,
+  .wave-breathe {
+    animation: none !important;
   }
 
   *,

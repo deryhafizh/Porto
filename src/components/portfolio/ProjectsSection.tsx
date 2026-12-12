@@ -66,10 +66,9 @@ function ProjectCard({
   return (
     <motion.article
       ref={cardRef}
-      layout
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       style={{ transformPerspective: 900, transformStyle: "preserve-3d" }}
       className={`card-pastel corner-frame group flex flex-col overflow-hidden ${
         featuredLayout ? "md:col-span-2 lg:grid lg:grid-cols-12" : ""
@@ -99,10 +98,10 @@ function ProjectCard({
         }`}
       >
         <div>
-          <h3 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+          <h3 className="font-display text-2xl font-semibold tracking-[-0.015em] text-foreground sm:text-[1.65rem]">
             {project.name}
           </h3>
-          <p className="mt-1 text-sm font-medium text-accent-ink">{project.tagline}</p>
+          <p className="mt-1.5 text-sm font-medium text-accent-ink">{project.tagline}</p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             {project.description}
           </p>
@@ -315,12 +314,13 @@ export function ProjectsSection({
       <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="font-mono text-xs font-medium text-accent-ink">02 / Proyek Pilihan</p>
+            <p className="editorial-kicker">02 &middot; Proyek Pilihan</p>
             <h2
-              className="mt-2 font-display font-bold tracking-tight text-foreground"
-              style={{ fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)" }}
+              className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
+              style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.75rem)", lineHeight: 1.1 }}
             >
-              Karya nyata yang sudah saya bangun
+              Karya nyata yang sudah saya{" "}
+              <span className="italic font-medium text-accent-ink">bangun</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               Setiap kartu memuat tangkapan layar aplikasi aslinya beserta tautan demo dan kode

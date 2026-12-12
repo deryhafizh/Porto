@@ -29,7 +29,7 @@ Website portofolio pribadi **Dery Hafizh Latief (Znt)**, mahasiswa S1 Informatik
 |---|---|
 | **Framework** | React 19 + TanStack Start + Vite |
 | **Styling** | Tailwind CSS v4 |
-| **Tipografi** | Outfit, Fraunces (italic editorial), Work Sans, IBM Plex Mono |
+| **Tipografi** | Bodoni Moda (sculptural display), Jost (body & UI), IBM Plex Mono (indeks) |
 | **Animasi & Scroll** | GSAP (`SplitText`, `ScrollTrigger`, `quickTo`), `@gsap/react`, Motion, Lenis |
 | **Ikon** | Lucide React + Custom SVG Waves |
 | **Pengujian** | Vitest + Testing Library |

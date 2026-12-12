@@ -92,15 +92,13 @@ export function ContactFooter() {
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Left column: direct channels */}
             <div className="lg:col-span-5">
-              <p className="font-mono text-xs font-medium text-accent-ink">06 / Kontak</p>
+              <p className="editorial-kicker">06 &middot; Kontak</p>
               <h2
-                className="mt-2 font-display font-bold tracking-tight text-foreground"
-                style={{ fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)" }}
+                className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
+                style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.75rem)", lineHeight: 1.1 }}
               >
                 Punya ide proyek atau ingin{" "}
-                <span className="font-editorial font-medium italic text-accent-ink">
-                  berkolaborasi?
-                </span>
+                <span className="italic font-medium text-accent-ink">berkolaborasi?</span>
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Saya terbuka untuk diskusi proyek web, belajar bareng, maupun peluang kolaborasi.
@@ -335,7 +333,9 @@ export function ContactFooter() {
         <div className="bg-tint">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:pl-16">
             <div>
-              <p className="font-display text-base font-bold text-foreground">{profile.name}</p>
+              <p className="font-display text-lg font-semibold italic text-foreground">
+                {profile.name}
+              </p>
               <p className="mt-1 text-xs font-medium text-accent-ink">
                 &copy; {new Date().getFullYear()} {profile.university} &middot; {profile.major}{" "}
                 &apos;25

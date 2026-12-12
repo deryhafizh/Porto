@@ -25,12 +25,13 @@ export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
           {/* Left editorial column: About Me */}
           <div className="lg:col-span-5">
-            <p className="font-mono text-xs font-medium text-accent-ink">03 / Tentang Saya</p>
+            <p className="editorial-kicker">03 &middot; Tentang Saya</p>
             <h2
-              className="mt-2 font-display font-bold tracking-tight text-foreground"
-              style={{ fontSize: "clamp(1.75rem, 3vw, 2.35rem)" }}
+              className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
+              style={{ fontSize: "clamp(1.85rem, 3.2vw, 2.5rem)", lineHeight: 1.12 }}
             >
-              Belajar cepat lewat membangun hal nyata
+              Belajar cepat lewat membangun{" "}
+              <span className="italic font-medium text-accent-ink">hal nyata</span>
             </h2>
 
             <div className="mt-6 flex items-center gap-4">
@@ -79,14 +80,13 @@ export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps
 
           {/* Right column: Interactive categorized skills with real project evidence */}
           <div id="keahlian" className="scroll-mt-24 lg:col-span-7">
-            <p className="font-mono text-xs font-medium text-accent-ink">
-              04 / Keahlian &amp; Tools
-            </p>
+            <p className="editorial-kicker">04 &middot; Keahlian &amp; Tools</p>
             <h2
-              className="mt-2 font-display font-bold tracking-tight text-foreground"
-              style={{ fontSize: "clamp(1.75rem, 3vw, 2.35rem)" }}
+              className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
+              style={{ fontSize: "clamp(1.85rem, 3.2vw, 2.5rem)", lineHeight: 1.12 }}
             >
-              Teknologi yang saya pelajari dan pakai
+              Teknologi yang saya pelajari{" "}
+              <span className="italic font-medium text-accent-ink">dan pakai</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               Pilih salah satu keahlian di bawah untuk melihat bagaimana saya memakainya di proyek
@@ -96,7 +96,7 @@ export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps
             <div className="mt-7 space-y-6">
               {skillCategories.map((category) => (
                 <div key={category.id}>
-                  <h3 className="font-display text-sm font-semibold text-foreground">
+                  <h3 className="font-sans text-sm font-semibold tracking-wide text-accent-ink">
                     {category.title}
                   </h3>
                   <div className="mt-2.5 flex flex-wrap gap-2.5">

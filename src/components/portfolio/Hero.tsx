@@ -1,8 +1,8 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
 import { profile, projects } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
 
@@ -10,9 +10,12 @@ gsap.registerPlugin(useGSAP, SplitText);
 
 type HeroProps = {
   onSelectProject: (projectId: string) => void;
+  wavesPaused: boolean;
+  onToggleWaves: () => void;
 };
 
-export function Hero({ onSelectProject }: HeroProps) {
+export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps) {
+  const uid = useId().replace(/:/g, "");
   const heroRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
 
@@ -32,7 +35,7 @@ export function Hero({ onSelectProject }: HeroProps) {
         gsap.from(split.words, {
           yPercent: 105,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.85,
           ease: "power4.out",
           stagger: 0.045,
           clearProps: "transform,opacity",
@@ -40,7 +43,7 @@ export function Hero({ onSelectProject }: HeroProps) {
       }
 
       gsap.from("[data-hero-item]", {
-        y: 20,
+        y: 18,
         opacity: 0,
         duration: 0.72,
         ease: "power3.out",
@@ -62,45 +65,88 @@ export function Hero({ onSelectProject }: HeroProps) {
       ref={heroRef}
       className="relative overflow-x-clip bg-background pt-12 sm:pt-16 lg:pt-24"
     >
-      {/* Subtle topographic contour motif echoing the layered wave identity (not a generic grid). */}
-      <svg
+      {/* Flowing ambient pastel silk wave ribbons behind the Hero canvas */}
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 420"
-        fill="none"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute top-0 right-0 left-0 h-[360px] w-full opacity-[0.42] sm:h-[420px]"
+        className="pointer-events-none absolute top-0 right-0 left-0 h-[440px] overflow-hidden opacity-90 sm:h-[520px]"
       >
-        <path
-          d="M-60 220 C240 120 480 300 840 180 C1120 88 1300 200 1500 130"
-          stroke="#C592C9"
-          strokeOpacity="0.28"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M-60 270 C280 170 540 340 880 220 C1160 120 1320 240 1500 175"
-          stroke="#9E98DC"
-          strokeOpacity="0.24"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M-60 320 C310 225 580 370 920 265 C1190 180 1340 280 1500 220"
-          stroke="#7F98E6"
-          strokeOpacity="0.22"
-          strokeWidth="1.2"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 2880 420"
+          fill="none"
+          preserveAspectRatio="none"
+          className="wave-ribbon-slow absolute top-0 left-0 h-full w-[200%]"
+        >
+          <defs>
+            <linearGradient
+              id={`hero-rib-1-${uid}`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="0"
+              x2="2880"
+              y2="0"
+            >
+              <stop offset="0%" stopColor="#C592C9" stopOpacity="0.16" />
+              <stop offset="25%" stopColor="#9E98DC" stopOpacity="0.14" />
+              <stop offset="50%" stopColor="#7F98E6" stopOpacity="0.16" />
+              <stop offset="75%" stopColor="#9E98DC" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#C592C9" stopOpacity="0.16" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,185 C360,115 1080,255 1440,185 C1800,115 2520,255 2880,185 L2880,248 C2520,318 1800,178 1440,248 C1080,318 360,178 0,248 Z"
+            fill={`url(#hero-rib-1-${uid})`}
+          />
+          <path
+            d="M0,185 C360,115 1080,255 1440,185 C1800,115 2520,255 2880,185"
+            stroke="#9E98DC"
+            strokeOpacity="0.28"
+            strokeWidth="1.2"
+          />
+        </svg>
+
+        <svg
+          viewBox="0 0 2880 420"
+          fill="none"
+          preserveAspectRatio="none"
+          className="wave-ribbon-reverse absolute top-8 left-0 h-full w-[200%]"
+        >
+          <defs>
+            <linearGradient
+              id={`hero-rib-2-${uid}`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="0"
+              x2="2880"
+              y2="0"
+            >
+              <stop offset="0%" stopColor="#7F98E6" stopOpacity="0.14" />
+              <stop offset="25%" stopColor="#9E98DC" stopOpacity="0.12" />
+              <stop offset="50%" stopColor="#C592C9" stopOpacity="0.14" />
+              <stop offset="75%" stopColor="#9E98DC" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#7F98E6" stopOpacity="0.14" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,250 C360,310 1080,190 1440,250 C1800,310 2520,190 2880,250 L2880,295 C2520,235 1800,355 1440,295 C1080,235 360,355 0,295 Z"
+            fill={`url(#hero-rib-2-${uid})`}
+          />
+          <path
+            d="M0,250 C360,310 1080,190 1440,250 C1800,310 2520,190 2880,250"
+            stroke="#C592C9"
+            strokeOpacity="0.24"
+            strokeWidth="1.1"
+          />
+        </svg>
+      </div>
 
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Primary editorial headline column */}
           <div className="lg:col-span-7 xl:pl-8">
-            <p
-              data-hero-item
-              className="flex items-center gap-2.5 text-sm font-medium text-accent-ink"
-            >
+            <p data-hero-item className="editorial-kicker flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-2 w-2 rotate-45 rounded-[1.5px]"
+                className="inline-block h-2 w-2 shrink-0 rotate-45 rounded-[1.5px]"
                 style={{ backgroundImage: "var(--gradient-pastel)" }}
               />
               <span>
@@ -110,19 +156,25 @@ export function Hero({ onSelectProject }: HeroProps) {
 
             <h1
               ref={headlineRef}
-              className="mt-5 font-display font-bold tracking-[-0.025em] text-foreground"
-              style={{ fontSize: "clamp(2.25rem, 5.2vw, 3.85rem)", lineHeight: 1.08 }}
+              className="mt-5 font-display font-semibold tracking-[-0.025em] text-foreground"
+              style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.1rem)", lineHeight: 1.06 }}
             >
               Halo, saya Dery Hafizh.{" "}
-              <span className="font-editorial font-medium italic text-accent-ink">
-                Membangun ide
-              </span>{" "}
-              menjadi produk web yang bersih dan fungsional.
+              <span className="italic font-medium text-accent-ink">Membangun ide</span> menjadi
+              produk web yang bersih dan fungsional.
             </h1>
 
             <p
               data-hero-item
-              className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+              className="mt-4 font-sans text-xs font-medium tracking-[0.22em] text-accent-ink sm:text-[13px]"
+            >
+              Web Development &nbsp;&middot;&nbsp; Data Exploration &nbsp;&middot;&nbsp; Clean
+              Interfaces
+            </p>
+
+            <p
+              data-hero-item
+              className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
             >
               {profile.heroLead}
             </p>
@@ -138,7 +190,7 @@ export function Hero({ onSelectProject }: HeroProps) {
             </div>
           </div>
 
-          {/* Right column: interactive real-project index card (replaces generic mockups) */}
+          {/* Right column: interactive real-project index card */}
           <aside
             data-hero-item
             aria-label="Ringkasan karya pilihan"
@@ -146,7 +198,7 @@ export function Hero({ onSelectProject }: HeroProps) {
           >
             <div className="card-pastel corner-frame p-6 sm:p-7">
               <div className="flex items-center justify-between border-b border-border pb-3.5">
-                <p className="font-display text-sm font-semibold text-foreground">
+                <p className="font-display text-base font-semibold tracking-tight text-foreground">
                   Karya yang Bisa Dicoba Langsung
                 </p>
                 <span className="font-mono text-xs text-accent-ink">
@@ -167,7 +219,7 @@ export function Hero({ onSelectProject }: HeroProps) {
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0">
-                          <span className="block truncate font-display text-sm font-semibold text-foreground group-hover:text-accent-ink">
+                          <span className="block truncate font-display text-base font-semibold text-foreground group-hover:text-accent-ink">
                             {project.name}
                           </span>
                           <span className="block truncate text-xs text-muted-foreground">
@@ -192,8 +244,9 @@ export function Hero({ onSelectProject }: HeroProps) {
           </aside>
         </div>
 
-        {/* Interactive diamond scroll cue inspired by howardle.design */}
-        <div data-hero-item className="mt-10 flex justify-center sm:mt-14">
+        {/* Scroll cue + accessible motion pause control (WCAG 2.2.2 / R-39) */}
+        <div data-hero-item className="mt-10 flex items-center justify-between gap-4 sm:mt-14">
+          <span className="hidden w-36 sm:block" aria-hidden="true" />
           <a
             href="#proyek"
             aria-label="Gulir ke bagian Proyek Pilihan"
@@ -206,11 +259,30 @@ export function Hero({ onSelectProject }: HeroProps) {
               <ArrowDown className="h-3.5 w-3.5 -rotate-45 text-foreground" aria-hidden="true" />
             </span>
           </a>
+
+          <button
+            type="button"
+            onClick={onToggleWaves}
+            aria-pressed={wavesPaused}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-background/90 px-3 py-2 text-xs font-medium text-accent-ink transition-colors hover:border-border-strong hover:bg-surface"
+          >
+            {wavesPaused ? (
+              <>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Putar Gelombang</span>
+              </>
+            ) : (
+              <>
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Jeda Gelombang</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Signature layered pastel SVG wave transition */}
-      <div className="mt-4 sm:mt-6">
+      {/* Signature flowing 3-layer pastel SVG wave transition */}
+      <div className="mt-2 sm:mt-4">
         <WaveDivider variant="hero" />
       </div>
     </section>

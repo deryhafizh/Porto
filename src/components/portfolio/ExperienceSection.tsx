@@ -53,14 +53,13 @@ export function ExperienceSection() {
     <section id="pengalaman" ref={sectionRef} className="bg-surface py-16 sm:py-24">
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <div className="text-left sm:text-center">
-          <p className="font-mono text-xs font-medium text-accent-ink">
-            05 / Pengalaman &amp; Pendidikan
-          </p>
+          <p className="editorial-kicker">05 &middot; Pengalaman &amp; Pendidikan</p>
           <h2
-            className="mt-2 font-display font-bold tracking-tight text-foreground"
-            style={{ fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)" }}
+            className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
+            style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.75rem)", lineHeight: 1.1 }}
           >
-            Perjalanan kuliah dan praktik mandiri
+            Perjalanan kuliah dan{" "}
+            <span className="italic font-medium text-accent-ink">praktik mandiri</span>
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             Ringkasan latar belakang pendidikan dan aktivitas membangun proyek nyata yang sedang
@@ -112,7 +111,7 @@ export function ExperienceSection() {
                   </span>
                 </div>
 
-                <h3 className="mt-2 font-display text-xl font-bold text-foreground">
+                <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.015em] text-foreground">
                   {entry.role}
                 </h3>
                 <p className="text-sm font-semibold text-accent-ink">{entry.institution}</p>

@@ -64,7 +64,7 @@ export function Navbar({ activeSection }: NavbarProps) {
         <a
           href="#beranda"
           onClick={() => setMenuOpen(false)}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-lg font-bold tracking-tight text-foreground transition-colors hover:text-accent-ink"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-xl font-semibold italic tracking-[-0.015em] text-foreground transition-colors hover:text-accent-ink"
         >
           <span
             aria-hidden="true"

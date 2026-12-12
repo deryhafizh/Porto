@@ -33,6 +33,7 @@ function Index() {
   const [activeSection, setActiveSection] = useState("beranda");
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [highlightedProjectId, setHighlightedProjectId] = useState<string | null>(null);
+  const [wavesPaused, setWavesPaused] = useState(false);
 
   useSmoothScroll();
 
@@ -73,12 +74,18 @@ function Index() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-background text-foreground">
+      <div
+        className={`min-h-screen bg-background text-foreground ${wavesPaused ? "waves-paused" : ""}`}
+      >
         <Navbar activeSection={activeSection} />
         <ChapterRail activeSection={activeSection} />
 
         <main id="konten-utama">
-          <Hero onSelectProject={handleInspectProject} />
+          <Hero
+            onSelectProject={handleInspectProject}
+            wavesPaused={wavesPaused}
+            onToggleWaves={() => setWavesPaused((paused) => !paused)}
+          />
           <ProjectsSection
             selectedProjectId={selectedProjectId}
             highlightedProjectId={highlightedProjectId}

@@ -44,7 +44,7 @@ export function ChapterRail({ activeSection }: ChapterRailProps) {
                 {chapter.number}
               </span>
               <span
-                className={`font-display text-xs transition-all duration-200 ${
+                className={`font-sans text-xs tracking-wide transition-all duration-200 ${
                   active
                     ? "font-semibold text-foreground opacity-100 translate-x-0"
                     : "text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0"

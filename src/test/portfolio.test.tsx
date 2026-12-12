@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Navbar } from "@/components/portfolio/Navbar";
+import { Hero } from "@/components/portfolio/Hero";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
@@ -37,6 +38,30 @@ describe("Navbar", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("Hero", () => {
+  it("toggles wave motion pause control and quick-opens project details", () => {
+    const onSelect = vi.fn();
+    const onToggle = vi.fn();
+    const { rerender } = render(
+      <Hero onSelectProject={onSelect} wavesPaused={false} onToggleWaves={onToggle} />,
+    );
+
+    const pauseBtn = screen.getByRole("button", { name: /Jeda Gelombang/i });
+    expect(pauseBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pauseBtn);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+
+    rerender(<Hero onSelectProject={onSelect} wavesPaused={true} onToggleWaves={onToggle} />);
+    expect(screen.getByRole("button", { name: /Putar Gelombang/i })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /The Trust Trap Guardian/i }));
+    expect(onSelect).toHaveBeenCalledWith("trust-trap-guardian");
   });
 });
 
