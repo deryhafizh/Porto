@@ -6,7 +6,6 @@ import { useGSAP } from "@gsap/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile, projects } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
-import { PastelMotes } from "./PastelMotes";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -340,9 +339,8 @@ export function Hero({ onSelectProject }: HeroProps) {
         </div>
       </div>
 
-      {/* Ambient rising pastel motes + flowing 3-layer pastel SVG wave transition */}
+      {/* Flowing 3-layer pastel SVG wave transition */}
       <div className="relative z-[2] mt-12 sm:mt-16">
-        <PastelMotes variant="hero" />
         <WaveDivider variant="hero" />
       </div>
     </section>

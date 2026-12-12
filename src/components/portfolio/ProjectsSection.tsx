@@ -22,11 +22,13 @@ type ProjectsSectionProps = {
 
 function ProjectCard({
   project,
+  index,
   featuredLayout,
   highlighted,
   onOpenDetail,
 }: {
   project: ProjectItem;
+  index: number;
   featuredLayout: boolean;
   highlighted: boolean;
   onOpenDetail: (id: string) => void;
@@ -72,29 +74,26 @@ function ProjectCard({
   return (
     <motion.article
       ref={cardRef}
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.34, delay: index * 0.055, ease: [0.16, 1, 0.3, 1] }}
       style={{ transformPerspective: 900, transformStyle: "preserve-3d" }}
       className={`card-pastel corner-frame group flex flex-col overflow-hidden ${
         featuredLayout ? "md:col-span-2 lg:grid lg:grid-cols-12" : ""
       } ${highlighted ? "ring-2 ring-accent-ink ring-offset-2 ring-offset-surface" : ""}`}
     >
-      {/* Thumbnail preview with clip-path reveal and custom ring-cursor label */}
-      <div
-        data-cursor-label="Lihat"
-        className={`relative overflow-hidden bg-tint ${featuredLayout ? "lg:col-span-7" : ""}`}
-      >
+      {/* Thumbnail preview with subtle clip-path reveal */}
+      <div className={`relative overflow-hidden bg-tint ${featuredLayout ? "lg:col-span-7" : ""}`}>
         <motion.div
-          initial={{ clipPath: "inset(0 0 12% 0)" }}
+          initial={{ clipPath: "inset(0 0 10% 0)" }}
           animate={{ clipPath: "inset(0 0 0% 0)" }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.45, delay: index * 0.055, ease: [0.16, 1, 0.3, 1] }}
           className="aspect-[16/10] w-full overflow-hidden"
         >
           <motion.img
-            initial={{ scale: 1.06 }}
+            initial={{ scale: 1.05 }}
             animate={{ scale: 1 }}
-            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, delay: index * 0.055, ease: [0.16, 1, 0.3, 1] }}
             src={project.image}
             alt={project.imageAlt}
             width={1024}
@@ -419,36 +418,53 @@ export function ProjectsSection({
           </div>
         </div>
 
-        {/* Project grid with varied featured rhythm */}
-        {visibleProjects.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-border bg-background p-10 text-center">
-            <p className="font-display text-lg font-semibold text-foreground">
-              Belum ada proyek pada kategori ini
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Coba pilih kategori lain untuk melihat proyek yang tersedia.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveFilter("Semua")}
-              className="btn-outline mt-5"
+        {/* Smooth orchestrated grid transition across filter categories */}
+        <AnimatePresence mode="wait" onExitComplete={() => ScrollTrigger.refresh()}>
+          {visibleProjects.length === 0 ? (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-10 rounded-2xl border border-border bg-background p-10 text-center"
             >
-              Tampilkan Semua Proyek
-            </button>
-          </div>
-        ) : (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8">
-            {visibleProjects.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                featuredLayout={activeFilter === "Semua" && index === 0}
-                highlighted={highlightedProjectId === project.id}
-                onOpenDetail={onOpenProject}
-              />
-            ))}
-          </div>
-        )}
+              <p className="font-display text-lg font-semibold text-foreground">
+                Belum ada proyek pada kategori ini
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Coba pilih kategori lain untuk melihat proyek yang tersedia.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveFilter("Semua")}
+                className="btn-outline mt-5"
+              >
+                Tampilkan Semua Proyek
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={activeFilter}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8"
+            >
+              {visibleProjects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  featuredLayout={activeFilter === "Semua" && index === 0}
+                  highlighted={highlightedProjectId === project.id}
+                  onOpenDetail={onOpenProject}
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <ProjectModal project={selectedProject} onClose={onCloseProject} />

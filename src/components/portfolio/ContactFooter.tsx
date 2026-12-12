@@ -3,30 +3,13 @@ import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import {
-  AlertCircle,
-  ArrowUp,
-  Check,
-  Copy,
-  Github,
-  Linkedin,
-  Mail,
-  Pause,
-  Play,
-  Send,
-} from "lucide-react";
+import { AlertCircle, ArrowUp, Check, Copy, Github, Linkedin, Mail, Send } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
 import { EdgeTitle } from "./EdgeTitle";
 import { EditorialMarquee } from "./EditorialMarquee";
-import { PastelMotes } from "./PastelMotes";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
-
-type ContactFooterProps = {
-  wavesPaused?: boolean;
-  onToggleWaves?: () => void;
-};
 
 type FormValues = {
   name: string;
@@ -54,7 +37,7 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-export function ContactFooter({ wavesPaused = false, onToggleWaves }: ContactFooterProps = {}) {
+export function ContactFooter() {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -391,12 +374,9 @@ export function ContactFooter({ wavesPaused = false, onToggleWaves }: ContactFoo
       {/* Editorial marquee + flowing pastel wave footer */}
       <EditorialMarquee />
       <footer className="relative bg-background">
-        <div className="relative">
-          <PastelMotes variant="footer" />
-          <WaveDivider variant="footer" />
-        </div>
+        <WaveDivider variant="footer" />
         <div className="bg-tint">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:pl-16">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-10 pb-24 sm:flex-row sm:items-center sm:justify-between sm:py-10 sm:pr-24 sm:pl-8 xl:pr-8 xl:pl-16">
             <div>
               <p className="font-display text-lg font-semibold italic text-foreground">
                 {profile.name}
@@ -417,26 +397,6 @@ export function ContactFooter({ wavesPaused = false, onToggleWaves }: ContactFoo
                   {item.label}
                 </a>
               ))}
-              {onToggleWaves && (
-                <button
-                  type="button"
-                  onClick={onToggleWaves}
-                  aria-pressed={wavesPaused}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-accent-ink transition-colors hover:underline"
-                >
-                  {wavesPaused ? (
-                    <>
-                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Putar animasi</span>
-                    </>
-                  ) : (
-                    <>
-                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Jeda animasi</span>
-                    </>
-                  )}
-                </button>
-              )}
               <a
                 href="#beranda"
                 aria-label="Kembali ke atas halaman"

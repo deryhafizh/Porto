@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { ContactFooter } from "@/components/portfolio/ContactFooter";
+import { ScrollCatCompanion } from "@/components/portfolio/ScrollCatCompanion";
 import { navItems, profile, projects, skillCategories, timelineEntries } from "@/data/portfolio";
 
 describe("Portfolio data hygiene", () => {
@@ -42,7 +43,7 @@ describe("Navbar", () => {
 });
 
 describe("Hero", () => {
-  it("omits the scroll diamond and pause buttons and quick-opens project details", () => {
+  it("omits removed scroll and pause buttons and quick-opens project details", () => {
     const onSelect = vi.fn();
     render(<Hero onSelectProject={onSelect} />);
 
@@ -56,8 +57,17 @@ describe("Hero", () => {
   });
 });
 
+describe("ScrollCatCompanion", () => {
+  it("greets contextually when clicked", () => {
+    render(<ScrollCatCompanion activeSection="proyek" />);
+    const catBtn = screen.getByRole("button", { name: /Sapa kucing pendamping portofolio/i });
+    fireEvent.click(catBtn);
+    expect(screen.getByText(/Yuk coba Live Demo proyeknya!/i)).toBeInTheDocument();
+  });
+});
+
 describe("ProjectsSection", () => {
-  it("filters projects by category and opens the detail modal", () => {
+  it("filters projects smoothly by category and opens the detail modal", async () => {
     const onOpen = vi.fn();
     const onClose = vi.fn();
     const { rerender } = render(
@@ -74,8 +84,10 @@ describe("ProjectsSection", () => {
     expect(screen.getByText("Zeta-web-byZnt")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Python & Data" }));
-    expect(screen.getByText("Project-IMDB-Statistik")).toBeInTheDocument();
-    expect(screen.queryByText("Zeta-web-byZnt")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("Project-IMDB-Statistik")).toBeInTheDocument();
+      expect(screen.queryByText("Zeta-web-byZnt")).not.toBeInTheDocument();
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /Detail/i }));
     expect(onOpen).toHaveBeenCalledWith("imdb-statistik");
@@ -119,15 +131,19 @@ describe("ExperienceSection", () => {
 });
 
 describe("ContactFooter", () => {
-  it("validates empty form fields and generates a mailto draft on valid submit", () => {
+  it("validates empty form fields, generates mailto draft, and omits Jeda animasi button", () => {
     render(<ContactFooter />);
+
+    expect(screen.queryByRole("button", { name: /Jeda animasi/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Siapkan Pesan/i }));
     expect(screen.getByText(/Tuliskan nama Anda minimal 2 karakter/i)).toBeInTheDocument();
     expect(screen.getByText(/Masukkan alamat email yang valid/i)).toBeInTheDocument();
     expect(screen.getByText(/Tuliskan pesan singkat minimal 10 karakter/i)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Nama Lengkap/i), { target: { value: "Budi Santoso" } });
+    fireEvent.change(screen.getByLabelText(/Nama Lengkap/i), {
+      target: { value: "Budi Santoso" },
+    });
     fireEvent.change(screen.getByLabelText(/Alamat Email/i), {
       target: { value: "budi@example.com" },
     });
@@ -139,21 +155,5 @@ describe("ContactFooter", () => {
     expect(screen.getByText(/Terima kasih, Budi Santoso/i)).toBeInTheDocument();
     const mailtoLink = screen.getByRole("link", { name: /Buka di Aplikasi Email/i });
     expect(mailtoLink.getAttribute("href")).toContain("mailto:derycikampek@gmail.com");
-  });
-
-  it("toggles discreet animation pause control inside the footer", () => {
-    const onToggle = vi.fn();
-    const { rerender } = render(<ContactFooter wavesPaused={false} onToggleWaves={onToggle} />);
-
-    const pauseBtn = screen.getByRole("button", { name: /Jeda animasi/i });
-    expect(pauseBtn).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(pauseBtn);
-    expect(onToggle).toHaveBeenCalledTimes(1);
-
-    rerender(<ContactFooter wavesPaused={true} onToggleWaves={onToggle} />);
-    expect(screen.getByRole("button", { name: /Putar animasi/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
   });
 });

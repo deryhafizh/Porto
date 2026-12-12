@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { ChapterRail } from "@/components/portfolio/ChapterRail";
-import { RingCursor } from "@/components/portfolio/RingCursor";
+import { ScrollCatCompanion } from "@/components/portfolio/ScrollCatCompanion";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
@@ -34,7 +34,6 @@ function Index() {
   const [activeSection, setActiveSection] = useState("beranda");
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [highlightedProjectId, setHighlightedProjectId] = useState<string | null>(null);
-  const [wavesPaused, setWavesPaused] = useState(false);
 
   useSmoothScroll();
 
@@ -75,12 +74,10 @@ function Index() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className={`min-h-screen bg-background text-foreground ${wavesPaused ? "waves-paused" : ""}`}
-      >
+      <div className="min-h-screen bg-background text-foreground">
         <Navbar activeSection={activeSection} />
         <ChapterRail activeSection={activeSection} />
-        <RingCursor />
+        <ScrollCatCompanion activeSection={activeSection} />
 
         <main id="konten-utama">
           <Hero onSelectProject={handleInspectProject} />
@@ -92,10 +89,7 @@ function Index() {
           />
           <AboutSkillsSection onInspectProject={handleInspectProject} />
           <ExperienceSection />
-          <ContactFooter
-            wavesPaused={wavesPaused}
-            onToggleWaves={() => setWavesPaused((paused) => !paused)}
-          />
+          <ContactFooter />
         </main>
       </div>
     </MotionConfig>
