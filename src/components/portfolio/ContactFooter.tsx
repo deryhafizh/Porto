@@ -1,7 +1,32 @@
-import { useState, type FormEvent } from "react";
-import { AlertCircle, ArrowUp, Check, Copy, Github, Linkedin, Mail, Send } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import {
+  AlertCircle,
+  ArrowUp,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Mail,
+  Pause,
+  Play,
+  Send,
+} from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
+import { EdgeTitle } from "./EdgeTitle";
+import { EditorialMarquee } from "./EditorialMarquee";
+import { PastelMotes } from "./PastelMotes";
+
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
+
+type ContactFooterProps = {
+  wavesPaused?: boolean;
+  onToggleWaves?: () => void;
+};
 
 type FormValues = {
   name: string;
@@ -29,8 +54,38 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-export function ContactFooter() {
+export function ContactFooter({ wavesPaused = false, onToggleWaves }: ContactFooterProps = {}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useGSAP(
+    () => {
+      if (typeof window === "undefined" || !headingRef.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const split = SplitText.create(headingRef.current, {
+        type: "words",
+        mask: "words",
+        aria: "auto",
+      });
+      gsap.from(split.words, {
+        yPercent: 100,
+        opacity: 0,
+        duration: 0.72,
+        ease: "power4.out",
+        stagger: 0.04,
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: headingRef.current,
+          start: "top 86%",
+          once: true,
+        },
+      });
+      return () => split.revert();
+    },
+    { scope: sectionRef },
+  );
   const [values, setValues] = useState<FormValues>({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<FormErrors>({});
   const [submittedDraft, setSubmittedDraft] = useState<{
@@ -87,13 +142,19 @@ export function ContactFooter() {
 
   return (
     <>
-      <section id="kontak" className="bg-background py-16 sm:py-24">
+      <section
+        id="kontak"
+        ref={sectionRef}
+        className="relative overflow-x-clip bg-background py-16 sm:py-24"
+      >
+        <EdgeTitle label="Kontak" />
         <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Left column: direct channels */}
             <div className="lg:col-span-5">
               <p className="editorial-kicker">06 &middot; Kontak</p>
               <h2
+                ref={headingRef}
                 className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
                 style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.75rem)", lineHeight: 1.1 }}
               >
@@ -327,9 +388,13 @@ export function ContactFooter() {
         </div>
       </section>
 
-      {/* Footer with matching layered pastel SVG wave divider */}
+      {/* Editorial marquee + flowing pastel wave footer */}
+      <EditorialMarquee />
       <footer className="relative bg-background">
-        <WaveDivider variant="footer" />
+        <div className="relative">
+          <PastelMotes variant="footer" />
+          <WaveDivider variant="footer" />
+        </div>
         <div className="bg-tint">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:pl-16">
             <div>
@@ -352,6 +417,26 @@ export function ContactFooter() {
                   {item.label}
                 </a>
               ))}
+              {onToggleWaves && (
+                <button
+                  type="button"
+                  onClick={onToggleWaves}
+                  aria-pressed={wavesPaused}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-medium text-accent-ink transition-colors hover:underline"
+                >
+                  {wavesPaused ? (
+                    <>
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Putar animasi</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Jeda animasi</span>
+                    </>
+                  )}
+                </button>
+              )}
               <a
                 href="#beranda"
                 aria-label="Kembali ke atas halaman"

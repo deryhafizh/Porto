@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
+import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
 import { profile, profileFacts, projects, skillCategories, type SkillItem } from "@/data/portfolio";
+import { EdgeTitle } from "./EdgeTitle";
+
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
 type AboutSkillsSectionProps = {
   onInspectProject: (projectId: string) => void;
 };
 
 export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const defaultSkill: SkillItem = skillCategories[0]?.items[0] ?? {
     name: "HTML",
@@ -17,16 +25,54 @@ export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps
   };
   const [selectedSkill, setSelectedSkill] = useState<SkillItem>(defaultSkill);
 
+  useGSAP(
+    () => {
+      if (typeof window === "undefined") return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const headings = sectionRef.current?.querySelectorAll<HTMLElement>("[data-split-heading]");
+      if (!headings?.length) return;
+
+      const splits: SplitText[] = [];
+      headings.forEach((heading) => {
+        const split = SplitText.create(heading, { type: "words", mask: "words", aria: "auto" });
+        splits.push(split);
+        gsap.from(split.words, {
+          yPercent: 100,
+          opacity: 0,
+          duration: 0.72,
+          ease: "power4.out",
+          stagger: 0.04,
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: heading,
+            start: "top 86%",
+            once: true,
+          },
+        });
+      });
+
+      return () => splits.forEach((s) => s.revert());
+    },
+    { scope: sectionRef },
+  );
+
   const relatedProjects = projects.filter((p) => selectedSkill.relatedProjectIds.includes(p.id));
 
   return (
-    <section id="tentang" className="bg-background py-16 sm:py-24">
+    <section
+      id="tentang"
+      ref={sectionRef}
+      className="relative overflow-x-clip bg-background py-16 sm:py-24"
+    >
+      <EdgeTitle label="Tentang" />
       <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
           {/* Left editorial column: About Me */}
           <div className="lg:col-span-5">
             <p className="editorial-kicker">03 &middot; Tentang Saya</p>
             <h2
+              data-split-heading
               className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
               style={{ fontSize: "clamp(1.85rem, 3.2vw, 2.5rem)", lineHeight: 1.12 }}
             >
@@ -82,6 +128,7 @@ export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps
           <div id="keahlian" className="scroll-mt-24 lg:col-span-7">
             <p className="editorial-kicker">04 &middot; Keahlian &amp; Tools</p>
             <h2
+              data-split-heading
               className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
               style={{ fontSize: "clamp(1.85rem, 3.2vw, 2.5rem)", lineHeight: 1.12 }}
             >

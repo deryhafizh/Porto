@@ -1,27 +1,31 @@
 import { useId, useRef } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile, projects } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
+import { PastelMotes } from "./PastelMotes";
 
-gsap.registerPlugin(useGSAP, SplitText);
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
 type HeroProps = {
   onSelectProject: (projectId: string) => void;
-  wavesPaused: boolean;
-  onToggleWaves: () => void;
 };
 
-export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps) {
+export function Hero({ onSelectProject }: HeroProps) {
   const uid = useId().replace(/:/g, "");
   const heroRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const depthTypeRef = useRef<HTMLDivElement>(null);
+  const ribbonsRef = useRef<HTMLDivElement>(null);
+  const cardColRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
-      if (typeof window === "undefined") return;
+      const heroEl = heroRef.current;
+      if (!heroEl || typeof window === "undefined") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       let split: SplitText | undefined;
@@ -52,8 +56,80 @@ export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps)
         clearProps: "transform,opacity",
       });
 
+      // Multi-plane scroll parallax: depth watermark, silk ribbons, and foreground card glide at distinct speeds.
+      if (depthTypeRef.current) {
+        gsap.to(depthTypeRef.current, {
+          y: 56,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.15,
+          },
+        });
+      }
+
+      if (ribbonsRef.current) {
+        gsap.to(ribbonsRef.current, {
+          y: -26,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.1,
+          },
+        });
+      }
+
+      if (cardColRef.current) {
+        gsap.to(cardColRef.current, {
+          y: -18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.1,
+          },
+        });
+      }
+
+      // Subtle pointer-reactive depth on precision desktop pointers.
+      let removePointer: (() => void) | undefined;
+      if (!window.matchMedia("(pointer: coarse)").matches) {
+        const depthX = depthTypeRef.current
+          ? gsap.quickTo(depthTypeRef.current, "x", { duration: 0.9, ease: "power3.out" })
+          : null;
+        const ribbonX = ribbonsRef.current
+          ? gsap.quickTo(ribbonsRef.current, "x", { duration: 1.0, ease: "power3.out" })
+          : null;
+
+        const onPointerMove = (e: PointerEvent) => {
+          if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+          const rect = heroEl.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          depthX?.(nx * 28);
+          ribbonX?.(nx * -16);
+        };
+
+        const onPointerLeave = () => {
+          depthX?.(0);
+          ribbonX?.(0);
+        };
+
+        heroEl.addEventListener("pointermove", onPointerMove, { passive: true });
+        heroEl.addEventListener("pointerleave", onPointerLeave);
+        removePointer = () => {
+          heroEl.removeEventListener("pointermove", onPointerMove);
+          heroEl.removeEventListener("pointerleave", onPointerLeave);
+        };
+      }
+
       return () => {
         split?.revert();
+        removePointer?.();
       };
     },
     { scope: heroRef },
@@ -65,10 +141,29 @@ export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps)
       ref={heroRef}
       className="relative overflow-x-clip bg-background pt-12 sm:pt-16 lg:pt-24"
     >
-      {/* Flowing ambient pastel silk wave ribbons behind the Hero canvas */}
+      {/* Plane 1: Depth-occluded giant editorial watermark sandwiched behind waves & content */}
       <div
+        ref={depthTypeRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 left-0 h-[440px] overflow-hidden opacity-90 sm:h-[520px]"
+        className="pointer-events-none absolute inset-x-0 bottom-8 z-0 flex justify-center overflow-hidden select-none sm:bottom-12"
+      >
+        <span
+          className="font-display font-semibold tracking-[0.24em] text-transparent bg-clip-text opacity-[0.17]"
+          style={{
+            fontSize: "clamp(5.5rem, 18vw, 15rem)",
+            lineHeight: 0.9,
+            backgroundImage: "var(--gradient-pastel)",
+          }}
+        >
+          DERY
+        </span>
+      </div>
+
+      {/* Plane 2: Flowing ambient pastel silk wave ribbons */}
+      <div
+        ref={ribbonsRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 right-0 left-0 z-[1] h-[440px] overflow-hidden opacity-90 sm:h-[520px]"
       >
         <svg
           viewBox="0 0 2880 420"
@@ -139,9 +234,9 @@ export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps)
         </svg>
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+      {/* Plane 3: Foreground editorial copy & interactive quick-jump project card */}
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Primary editorial headline column */}
           <div className="lg:col-span-7 xl:pl-8">
             <p data-hero-item className="editorial-kicker flex items-center gap-2.5">
               <span
@@ -190,8 +285,8 @@ export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps)
             </div>
           </div>
 
-          {/* Right column: interactive real-project index card */}
           <aside
+            ref={cardColRef}
             data-hero-item
             aria-label="Ringkasan karya pilihan"
             className="lg:col-span-5 lg:mt-4"
@@ -243,46 +338,11 @@ export function Hero({ onSelectProject, wavesPaused, onToggleWaves }: HeroProps)
             </div>
           </aside>
         </div>
-
-        {/* Scroll cue + accessible motion pause control (WCAG 2.2.2 / R-39) */}
-        <div data-hero-item className="mt-10 flex items-center justify-between gap-4 sm:mt-14">
-          <span className="hidden w-36 sm:block" aria-hidden="true" />
-          <a
-            href="#proyek"
-            aria-label="Gulir ke bagian Proyek Pilihan"
-            className="group inline-flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-200 hover:translate-y-0.5"
-          >
-            <span
-              className="flex h-7 w-7 rotate-45 items-center justify-center rounded-[5px] border border-accent-ink/30 shadow-xs transition-shadow group-hover:shadow-md"
-              style={{ backgroundImage: "var(--gradient-pastel)" }}
-            >
-              <ArrowDown className="h-3.5 w-3.5 -rotate-45 text-foreground" aria-hidden="true" />
-            </span>
-          </a>
-
-          <button
-            type="button"
-            onClick={onToggleWaves}
-            aria-pressed={wavesPaused}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-background/90 px-3 py-2 text-xs font-medium text-accent-ink transition-colors hover:border-border-strong hover:bg-surface"
-          >
-            {wavesPaused ? (
-              <>
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Putar Gelombang</span>
-              </>
-            ) : (
-              <>
-                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Jeda Gelombang</span>
-              </>
-            )}
-          </button>
-        </div>
       </div>
 
-      {/* Signature flowing 3-layer pastel SVG wave transition */}
-      <div className="mt-2 sm:mt-4">
+      {/* Ambient rising pastel motes + flowing 3-layer pastel SVG wave transition */}
+      <div className="relative z-[2] mt-12 sm:mt-16">
+        <PastelMotes variant="hero" />
         <WaveDivider variant="hero" />
       </div>
     </section>

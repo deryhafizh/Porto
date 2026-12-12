@@ -272,6 +272,32 @@
   }
 }
 
+@keyframes mote-rise {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(var(--mote-drift, 14px), -92px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 .wave-track-slow {
   animation: wave-flow-left 24s linear infinite;
   will-change: transform;
@@ -302,13 +328,41 @@
   will-change: transform;
 }
 
+.pastel-mote {
+  animation: mote-rise var(--mote-dur, 11s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.marquee-track {
+  animation: marquee-scroll 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
 .waves-paused .wave-track-slow,
 .waves-paused .wave-track-mid,
 .waves-paused .wave-track-fast,
 .waves-paused .wave-ribbon-slow,
 .waves-paused .wave-ribbon-reverse,
-.waves-paused .wave-breathe {
+.waves-paused .wave-breathe,
+.waves-paused .pastel-mote,
+.waves-paused .marquee-track {
   animation-play-state: paused !important;
+}
+
+/* Custom damped ring cursor appears only on desktop precision pointers. */
+.ring-cursor {
+  display: none;
+}
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .ring-cursor {
+    display: flex;
+  }
 }
 
 /* Lenis smooth scroll base rules. */
@@ -339,8 +393,14 @@ html.lenis body {
   .wave-track-fast,
   .wave-ribbon-slow,
   .wave-ribbon-reverse,
-  .wave-breathe {
+  .wave-breathe,
+  .pastel-mote,
+  .marquee-track {
     animation: none !important;
+  }
+
+  .pastel-mote {
+    opacity: 0 !important;
   }
 
   *,

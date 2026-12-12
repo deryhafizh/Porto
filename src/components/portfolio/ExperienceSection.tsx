@@ -1,19 +1,44 @@
 import { useRef } from "react";
 import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { timelineEntries } from "@/data/portfolio";
+import { EdgeTitle } from "./EdgeTitle";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
 export function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const progressLineRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       if (typeof window === "undefined") return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      let split: SplitText | undefined;
+      if (headingRef.current) {
+        split = SplitText.create(headingRef.current, {
+          type: "words",
+          mask: "words",
+          aria: "auto",
+        });
+        gsap.from(split.words, {
+          yPercent: 100,
+          opacity: 0,
+          duration: 0.72,
+          ease: "power4.out",
+          stagger: 0.04,
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: "top 86%",
+            once: true,
+          },
+        });
+      }
 
       if (progressLineRef.current) {
         gsap.fromTo(
@@ -45,16 +70,24 @@ export function ExperienceSection() {
           once: true,
         },
       });
+
+      return () => split?.revert();
     },
     { scope: sectionRef },
   );
 
   return (
-    <section id="pengalaman" ref={sectionRef} className="bg-surface py-16 sm:py-24">
+    <section
+      id="pengalaman"
+      ref={sectionRef}
+      className="relative overflow-x-clip bg-surface py-16 sm:py-24"
+    >
+      <EdgeTitle label="Timeline" />
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <div className="text-left sm:text-center">
           <p className="editorial-kicker">05 &middot; Pengalaman &amp; Pendidikan</p>
           <h2
+            ref={headingRef}
             className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
             style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.75rem)", lineHeight: 1.1 }}
           >

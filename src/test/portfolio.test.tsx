@@ -42,23 +42,14 @@ describe("Navbar", () => {
 });
 
 describe("Hero", () => {
-  it("toggles wave motion pause control and quick-opens project details", () => {
+  it("omits the scroll diamond and pause buttons and quick-opens project details", () => {
     const onSelect = vi.fn();
-    const onToggle = vi.fn();
-    const { rerender } = render(
-      <Hero onSelectProject={onSelect} wavesPaused={false} onToggleWaves={onToggle} />,
-    );
+    render(<Hero onSelectProject={onSelect} />);
 
-    const pauseBtn = screen.getByRole("button", { name: /Jeda Gelombang/i });
-    expect(pauseBtn).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(pauseBtn);
-    expect(onToggle).toHaveBeenCalledTimes(1);
-
-    rerender(<Hero onSelectProject={onSelect} wavesPaused={true} onToggleWaves={onToggle} />);
-    expect(screen.getByRole("button", { name: /Putar Gelombang/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.queryByRole("button", { name: /Jeda Gelombang/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Gulir ke bagian Proyek Pilihan/i }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /The Trust Trap Guardian/i }));
     expect(onSelect).toHaveBeenCalledWith("trust-trap-guardian");
@@ -148,5 +139,21 @@ describe("ContactFooter", () => {
     expect(screen.getByText(/Terima kasih, Budi Santoso/i)).toBeInTheDocument();
     const mailtoLink = screen.getByRole("link", { name: /Buka di Aplikasi Email/i });
     expect(mailtoLink.getAttribute("href")).toContain("mailto:derycikampek@gmail.com");
+  });
+
+  it("toggles discreet animation pause control inside the footer", () => {
+    const onToggle = vi.fn();
+    const { rerender } = render(<ContactFooter wavesPaused={false} onToggleWaves={onToggle} />);
+
+    const pauseBtn = screen.getByRole("button", { name: /Jeda animasi/i });
+    expect(pauseBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(pauseBtn);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+
+    rerender(<ContactFooter wavesPaused={true} onToggleWaves={onToggle} />);
+    expect(screen.getByRole("button", { name: /Putar animasi/i })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

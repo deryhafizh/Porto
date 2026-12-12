@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { ChapterRail } from "@/components/portfolio/ChapterRail";
+import { RingCursor } from "@/components/portfolio/RingCursor";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
@@ -79,13 +80,10 @@ function Index() {
       >
         <Navbar activeSection={activeSection} />
         <ChapterRail activeSection={activeSection} />
+        <RingCursor />
 
         <main id="konten-utama">
-          <Hero
-            onSelectProject={handleInspectProject}
-            wavesPaused={wavesPaused}
-            onToggleWaves={() => setWavesPaused((paused) => !paused)}
-          />
+          <Hero onSelectProject={handleInspectProject} />
           <ProjectsSection
             selectedProjectId={selectedProjectId}
             highlightedProjectId={highlightedProjectId}
@@ -94,7 +92,10 @@ function Index() {
           />
           <AboutSkillsSection onInspectProject={handleInspectProject} />
           <ExperienceSection />
-          <ContactFooter />
+          <ContactFooter
+            wavesPaused={wavesPaused}
+            onToggleWaves={() => setWavesPaused((paused) => !paused)}
+          />
         </main>
       </div>
     </MotionConfig>

@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, CheckCircle2, Code2, ExternalLink, Info, X } from "lucide-react";
 import { projects, type ProjectCategory, type ProjectItem } from "@/data/portfolio";
+import { EdgeTitle } from "./EdgeTitle";
+
+gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
 type FilterValue = "Semua" | ProjectCategory;
 const filters: readonly FilterValue[] = ["Semua", "Web App", "Python & Data"];
@@ -74,10 +80,21 @@ function ProjectCard({
         featuredLayout ? "md:col-span-2 lg:grid lg:grid-cols-12" : ""
       } ${highlighted ? "ring-2 ring-accent-ink ring-offset-2 ring-offset-surface" : ""}`}
     >
-      {/* Thumbnail preview */}
-      <div className={`relative overflow-hidden bg-tint ${featuredLayout ? "lg:col-span-7" : ""}`}>
-        <div className="aspect-[16/10] w-full overflow-hidden">
-          <img
+      {/* Thumbnail preview with clip-path reveal and custom ring-cursor label */}
+      <div
+        data-cursor-label="Lihat"
+        className={`relative overflow-hidden bg-tint ${featuredLayout ? "lg:col-span-7" : ""}`}
+      >
+        <motion.div
+          initial={{ clipPath: "inset(0 0 12% 0)" }}
+          animate={{ clipPath: "inset(0 0 0% 0)" }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="aspect-[16/10] w-full overflow-hidden"
+        >
+          <motion.img
+            initial={{ scale: 1.06 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             src={project.image}
             alt={project.imageAlt}
             width={1024}
@@ -85,7 +102,7 @@ function ProjectCard({
             loading={featuredLayout ? "eager" : "lazy"}
             className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
-        </div>
+        </motion.div>
         <span className="absolute top-3 left-3 rounded-lg border border-border bg-background/95 px-2.5 py-1 font-mono text-xs font-medium text-accent-ink shadow-xs">
           {project.category} &middot; {project.year}
         </span>
@@ -301,6 +318,38 @@ export function ProjectsSection({
   onCloseProject,
 }: ProjectsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("Semua");
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useGSAP(
+    () => {
+      if (typeof window === "undefined" || !headingRef.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const split = SplitText.create(headingRef.current, {
+        type: "words",
+        mask: "words",
+        aria: "auto",
+      });
+
+      gsap.from(split.words, {
+        yPercent: 100,
+        opacity: 0,
+        duration: 0.75,
+        ease: "power4.out",
+        stagger: 0.04,
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: headingRef.current,
+          start: "top 86%",
+          once: true,
+        },
+      });
+
+      return () => split.revert();
+    },
+    { scope: sectionRef },
+  );
 
   const visibleProjects =
     activeFilter === "Semua" ? projects : projects.filter((p) => p.category === activeFilter);
@@ -310,12 +359,18 @@ export function ProjectsSection({
     : null;
 
   return (
-    <section id="proyek" className="bg-surface py-16 sm:py-24">
+    <section
+      id="proyek"
+      ref={sectionRef}
+      className="relative overflow-x-clip bg-surface py-16 sm:py-24"
+    >
+      <EdgeTitle label="Proyek" />
       <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <p className="editorial-kicker">02 &middot; Proyek Pilihan</p>
             <h2
+              ref={headingRef}
               className="mt-2 font-display font-semibold tracking-[-0.02em] text-foreground"
               style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.75rem)", lineHeight: 1.1 }}
             >
