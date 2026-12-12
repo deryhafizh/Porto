@@ -1,160 +1,176 @@
 import { useEffect, useState } from "react";
-import { Menu, Volume2, VolumeX, X } from "lucide-react";
-import { navLinks, profile } from "@/data/portfolio";
-import { useSound } from "@/hooks/use-sound";
-import { btnPrimary } from "./ui";
+import { AnimatePresence, motion } from "motion/react";
+import { Menu, X } from "lucide-react";
+import { navItems, profile } from "@/data/portfolio";
 
-export function Navbar() {
-  const [open, setOpen] = useState(false);
+type NavbarProps = {
+  activeSection: string;
+};
+
+export function Navbar({ activeSection }: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState("home");
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const { soundEnabled, toggleSound, playHover, playClick } = useSound();
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      if (total > 0) {
-        setScrollProgress(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
-      }
+      setScrolled(window.scrollY > 18);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(
+        scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0,
+      );
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
-
-  // Track active section in viewport
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    const observedIds = [...navLinks.map((l) => l.href.slice(1)), "connect"];
-    observedIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, []);
-
-  const [a, b] = profile.brand.split(".");
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${open ? "border-b border-border bg-background" : scrolled ? "border-b border-border/50 bg-background/85 backdrop-blur-md glass-shadow" : "bg-transparent"}`}>
-      <nav className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5" aria-label="Utama">
+    <header
+      className={`sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
+        menuOpen
+          ? "border-b border-border bg-background"
+          : scrolled
+            ? "border-b border-border/80 bg-background/88 backdrop-blur-md shadow-[0_6px_24px_-16px_rgba(158,152,220,0.45)]"
+            : "border-b border-transparent bg-background/95"
+      }`}
+    >
+      <a
+        href="#konten-utama"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[60] focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-background"
+      >
+        Lewati ke konten utama
+      </a>
+
+      <nav
+        aria-label="Navigasi utama"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"
+      >
+        {/* Wordmark */}
         <a
-          href="#home"
-          onMouseEnter={playHover}
-          onClick={playClick}
-          className="group font-display text-lg font-extrabold tracking-wide transition-colors duration-150 hover:text-primary active:scale-95 cursor-pointer select-none"
+          href="#beranda"
+          onClick={() => setMenuOpen(false)}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-lg font-bold tracking-tight text-foreground transition-colors hover:text-accent-ink"
         >
-          {a}<span className="inline-block text-primary">.</span>{b}
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px]"
+            style={{ backgroundImage: "var(--gradient-pastel)" }}
+          />
+          <span>{profile.shortName}</span>
         </a>
-        <ul className="hidden items-center gap-6 md:flex">
-          {navLinks.map((l) => {
-            const current = active === l.href.slice(1);
-            return (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  onMouseEnter={playHover}
-                  onClick={playClick}
-                  aria-current={current ? "true" : undefined}
-                  className={`link-line pb-0.5 text-sm transition-colors duration-150 hover:text-foreground cursor-pointer ${current ? "text-primary font-bold" : "text-muted-foreground"}`}
-                >
-                  {l.label}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              toggleSound();
-            }}
-            onMouseEnter={playHover}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:border-primary/50 hover:text-foreground active:scale-95 cursor-pointer select-none"
-            title={soundEnabled ? "Nonaktifkan efek suara" : "Aktifkan efek suara interaktif"}
-            aria-label={soundEnabled ? "Suara aktif" : "Suara nonaktif"}
-          >
-            {soundEnabled ? (
-              <>
-                <Volume2 className="h-3.5 w-3.5 text-primary animate-pulse" />
-                <span className="font-mono text-[11px] font-semibold text-primary">Sound On</span>
-              </>
-            ) : (
-              <>
-                <VolumeX className="h-3.5 w-3.5 opacity-60" />
-                <span className="font-mono text-[11px] opacity-70">Sound Off</span>
-              </>
-            )}
-          </button>
-          <a
-            href="#connect"
-            onMouseEnter={playHover}
-            onClick={playClick}
-            className={`${btnPrimary} !px-4 !py-1.5 max-md:!hidden ${active === "connect" ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}
-          >
-            Mari Terhubung
-          </a>
-          <button
-            className="rounded-md p-2 text-muted-foreground transition-colors duration-150 hover:text-foreground active:scale-95 cursor-pointer md:hidden"
-            onClick={() => {
-              playClick();
-              setOpen(!open);
-            }}
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-          >
-            {open ? <X className="h-5 w-5 animate-in spin-in-90 duration-300" /> : <Menu className="h-5 w-5 animate-in fade-in duration-300" />}
-          </button>
-        </div>
-      </nav>
-      {open && (
-        <div className="border-t border-border px-5 pb-5 animate-in fade-in slide-in-from-top-2 duration-300 md:hidden">
-          <ul className="flex flex-col py-2">
-            {navLinks.map((l, i) => (
-              <li key={l.href} className="animate-in fade-in slide-in-from-left-3 fill-mode-both duration-500" style={{ animationDelay: `${i * 45}ms` }}>
-                <a
-                  href={l.href}
-                  onClick={() => {
-                    playClick();
-                    setOpen(false);
-                  }}
-                  className={`block rounded-md px-3 py-2.5 transition-colors duration-150 hover:bg-accent active:scale-98 ${active === l.href.slice(1) ? "font-bold text-primary" : ""}`}
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
+
+        {/* Desktop links */}
+        <div className="hidden items-center gap-4 lg:gap-7 md:flex">
+          <ul className="flex items-center gap-4 lg:gap-6">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`nav-link-line inline-flex min-h-[44px] items-center whitespace-nowrap px-1 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "font-semibold text-accent-ink"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
-          <a
-            href="#connect"
-            onClick={() => {
-              playClick();
-              setOpen(false);
-            }}
-            className={`${btnPrimary} w-full justify-center active:scale-98`}
-          >
-            Mari Terhubung
+
+          <a href="#kontak" className="btn-pastel shrink-0 whitespace-nowrap !px-4 !py-2 !text-sm">
+            Hubungi Saya
           </a>
         </div>
-      )}
-      {/* Scroll reading progress bar */}
+
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
+          aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-border-strong hover:bg-surface md:hidden"
+        >
+          {menuOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
+      </nav>
+
+      {/* Mobile navigation drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-navigation"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="border-t border-border bg-background px-5 pt-3 pb-6 shadow-lg md:hidden"
+          >
+            <ul className="flex flex-col gap-1">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li key={item.id}>
+                    <a
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      aria-current={isActive ? "true" : undefined}
+                      className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-base font-medium transition-colors ${
+                        isActive
+                          ? "bg-tint font-semibold text-accent-ink"
+                          : "text-foreground hover:bg-surface"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-4 pt-3 border-t border-border">
+              <a href="#kontak" onClick={() => setMenuOpen(false)} className="btn-pastel w-full">
+                Hubungi Saya
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Subtle scroll progress hairline */}
       <div
-        className="absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-primary via-latte to-honey transition-all duration-100 ease-out pointer-events-none"
-        style={{ width: `${scrollProgress}%` }}
-        aria-hidden
-      />
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-transparent"
+      >
+        <div
+          className="h-full origin-left transition-[width] duration-100 ease-out"
+          style={{ width: `${progress}%`, backgroundImage: "var(--gradient-pastel)" }}
+        />
+      </div>
     </header>
   );
 }

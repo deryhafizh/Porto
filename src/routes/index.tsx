@@ -1,17 +1,19 @@
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
 import { Navbar } from "@/components/portfolio/Navbar";
+import { ChapterRail } from "@/components/portfolio/ChapterRail";
 import { Hero } from "@/components/portfolio/Hero";
-import { IsometricShowcase } from "@/components/portfolio/IsometricShowcase";
-import { About, Footer, Journey, MariTerhubung, Skills } from "@/components/portfolio/Sections";
-import { GitHubActivity, Projects } from "@/components/portfolio/GitHubSections";
-import { useGitHub } from "@/hooks/use-github";
-import { useReveal } from "@/hooks/use-reveal";
-import { useLenis } from "@/hooks/use-lenis";
-import { profile } from "@/data/portfolio";
+import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
+import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
+import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
+import { ContactFooter } from "@/components/portfolio/ContactFooter";
+import { useSmoothScroll } from "@/hooks/use-smooth-scroll";
+import { chapterItems } from "@/data/portfolio";
 
-const title = "Dery Hafizh Latief | Developer Portfolio";
+const title = "Dery Hafizh Latief | Portofolio Web & Informatika";
 const description =
-  "Portfolio Dery Hafizh Latief, mahasiswa Informatika Universitas Gunadarma 2025: proyek, tech stack yang sedang dipelajari, dan update terbaru dari GitHub.";
+  "Portofolio pribadi Dery Hafizh Latief, mahasiswa Informatika Universitas Gunadarma angkatan 2025. Memuat proyek pilihan, keahlian, pendidikan, dan kontak kolaborasi.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,23 +30,66 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const gh = useGitHub(profile.githubUser); // fetched once, shared by two sections
-  useLenis(); // buttery smooth momentum scrolling
-  useReveal(); // scroll-in animations for text and cards
+  const [activeSection, setActiveSection] = useState("beranda");
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [highlightedProjectId, setHighlightedProjectId] = useState<string | null>(null);
+
+  useSmoothScroll();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const updateActive = () => {
+      const offset = 160;
+      let current = "beranda";
+      for (const { id } of chapterItems) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
+  }, []);
+
+  const handleInspectProject = useCallback((projectId: string) => {
+    setHighlightedProjectId(projectId);
+    const projectsEl = document.getElementById("proyek");
+    projectsEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSelectedProjectId(projectId);
+    window.setTimeout(() => {
+      setHighlightedProjectId((curr) => (curr === projectId ? null : curr));
+    }, 2800);
+  }, []);
+
   return (
-    <>
-      <Navbar />
-      <main>
-        <Hero gh={gh} />
-        <IsometricShowcase />
-        <About />
-        <Skills />
-        <Projects gh={gh} />
-        <GitHubActivity gh={gh} />
-        <Journey />
-        <MariTerhubung />
-      </main>
-      <Footer />
-    </>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar activeSection={activeSection} />
+        <ChapterRail activeSection={activeSection} />
+
+        <main id="konten-utama">
+          <Hero onSelectProject={handleInspectProject} />
+          <ProjectsSection
+            selectedProjectId={selectedProjectId}
+            highlightedProjectId={highlightedProjectId}
+            onOpenProject={setSelectedProjectId}
+            onCloseProject={() => setSelectedProjectId(null)}
+          />
+          <AboutSkillsSection onInspectProject={handleInspectProject} />
+          <ExperienceSection />
+          <ContactFooter />
+        </main>
+      </div>
+    </MotionConfig>
   );
 }
