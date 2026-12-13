@@ -8,6 +8,7 @@ import { profile } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
 import { EdgeTitle } from "./EdgeTitle";
 import { EditorialMarquee } from "./EditorialMarquee";
+import { PhaseBackgroundCrystals } from "./PhaseBackgroundCrystals";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -130,8 +131,9 @@ export function ContactFooter() {
         ref={sectionRef}
         className="relative overflow-x-clip bg-background py-16 sm:py-24"
       >
+        <PhaseBackgroundCrystals variant="kontak" />
         <EdgeTitle label="Kontak" />
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
             {/* Left column: direct channels */}
             <div className="lg:col-span-5">
@@ -376,7 +378,7 @@ export function ContactFooter() {
       <footer className="relative bg-background">
         <WaveDivider variant="footer" />
         <div className="bg-tint">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-10 pb-24 sm:flex-row sm:items-center sm:justify-between sm:py-10 sm:pr-24 sm:pl-8 xl:pr-8 xl:pl-16">
+          <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-10 pb-24 sm:flex-row sm:items-center sm:justify-between sm:py-10 sm:pr-24 sm:pl-8 xl:pr-8 xl:pl-16">
             <div>
               <p className="font-display text-lg font-semibold italic text-foreground">
                 {profile.name}

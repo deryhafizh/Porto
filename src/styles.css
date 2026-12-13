@@ -305,10 +305,30 @@
 @keyframes crystal-idle-float {
   0%,
   100% {
-    transform: translate3d(0, -5px, 0) rotate(-1.5deg);
+    transform: translate3d(0, -6px, 0) rotate(-1.5deg);
   }
   50% {
     transform: translate3d(0, 6px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes crystal-bg-float {
+  0%,
+  100% {
+    transform: translate3d(0, -8px, 0) rotate(-2.5deg);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0) rotate(2.5deg);
+  }
+}
+
+@keyframes crystal-bg-float-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 7px, 0) rotate(2.5deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(-2deg);
   }
 }
 
@@ -407,7 +427,17 @@
 }
 
 .crystal-idle-float {
-  animation: crystal-idle-float 4.4s ease-in-out infinite;
+  animation: crystal-idle-float 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.crystal-bg-float {
+  animation: crystal-bg-float 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.crystal-bg-float-alt {
+  animation: crystal-bg-float-alt 7.6s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -456,6 +486,8 @@ html.lenis body {
   .cat-tail-fast,
   .cat-eyes-blink,
   .crystal-idle-float,
+  .crystal-bg-float,
+  .crystal-bg-float-alt,
   .crystal-glint,
   .water-bubble-dot {
     animation: none !important;

@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { timelineEntries } from "@/data/portfolio";
 import { EdgeTitle } from "./EdgeTitle";
+import { PhaseBackgroundCrystals } from "./PhaseBackgroundCrystals";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -82,8 +83,9 @@ export function ExperienceSection() {
       ref={sectionRef}
       className="relative overflow-x-clip bg-surface py-16 sm:py-24"
     >
+      <PhaseBackgroundCrystals variant="pengalaman" />
       <EdgeTitle label="Timeline" />
-      <div className="mx-auto max-w-3xl px-5 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-3xl px-5 sm:px-8">
         <div className="text-left sm:text-center">
           <p className="editorial-kicker">05 &middot; Pengalaman &amp; Pendidikan</p>
           <h2

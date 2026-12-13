@@ -7,6 +7,7 @@ import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { ContactFooter } from "@/components/portfolio/ContactFooter";
 import { ScrollCatCompanion } from "@/components/portfolio/ScrollCatCompanion";
+import { CrystalDepthJourney } from "@/components/portfolio/CrystalDepthJourney";
 import { navItems, profile, projects, skillCategories, timelineEntries } from "@/data/portfolio";
 
 describe("Portfolio data hygiene", () => {
@@ -47,7 +48,7 @@ describe("Navbar", () => {
 });
 
 describe("Hero", () => {
-  it("renders centered editorial hero, plunging purple crystal, and wave micro-bubbles", () => {
+  it("renders centered editorial hero, water anchor, hero shards, ripples, and micro-bubbles", () => {
     const { container } = render(<Hero />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Halo, saya Dery Hafizh/i);
@@ -57,12 +58,22 @@ describe("Hero", () => {
     expect(screen.queryByRole("button", { name: /Jeda Gelombang/i })).not.toBeInTheDocument();
 
     expect(container.querySelector("[data-hero-water-stage]")).toBeInTheDocument();
-    expect(container.querySelector("[data-hero-crystal]")).toBeInTheDocument();
+    expect(container.querySelector("#crystal-hero-anchor")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-hero-bg-shard]").length).toBe(2);
     expect(container.querySelectorAll("[data-ambient-bubble-dot]").length).toBeGreaterThanOrEqual(
       12,
     );
     expect(container.querySelectorAll("[data-water-ripple]").length).toBe(2);
     expect(container.querySelectorAll("[data-splash-drop]").length).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("CrystalDepthJourney", () => {
+  it("renders full-page plunging purple crystal with orbital micro-bubbles", () => {
+    const { container } = render(<CrystalDepthJourney />);
+    expect(container.querySelector("[data-crystal-journey]")).toBeInTheDocument();
+    expect(container.querySelector("[data-hero-crystal]")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-crystal-orbit-bubble]").length).toBe(5);
   });
 });
 
@@ -125,9 +136,12 @@ describe("ProjectsSection", () => {
 });
 
 describe("AboutSkillsSection", () => {
-  it("switches selected skill and shows linked real project evidence", () => {
+  it("switches selected skill, shows real project evidence, and renders phase background crystals", () => {
     const onInspect = vi.fn();
-    render(<AboutSkillsSection onInspectProject={onInspect} />);
+    const { container } = render(<AboutSkillsSection onInspectProject={onInspect} />);
+
+    expect(container.querySelector('[data-phase-crystals="tentang"]')).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-phase-crystal]").length).toBeGreaterThanOrEqual(3);
 
     const pythonBtn = screen.getByRole("button", { name: /Python/i });
     fireEvent.click(pythonBtn);
@@ -140,10 +154,12 @@ describe("AboutSkillsSection", () => {
 });
 
 describe("ExperienceSection", () => {
-  it("renders factual Gunadarma education and independent builds timeline", () => {
-    render(<ExperienceSection />);
+  it("renders factual Gunadarma education timeline and phase background crystals", () => {
+    const { container } = render(<ExperienceSection />);
     expect(screen.getByText("Universitas Gunadarma")).toBeInTheDocument();
     expect(screen.getByText("Pembelajaran & Proyek Mandiri")).toBeInTheDocument();
+    expect(container.querySelector('[data-phase-crystals="pengalaman"]')).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-phase-crystal]").length).toBeGreaterThanOrEqual(3);
   });
 });
 

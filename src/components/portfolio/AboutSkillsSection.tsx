@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
 import { profile, profileFacts, projects, skillCategories, type SkillItem } from "@/data/portfolio";
 import { EdgeTitle } from "./EdgeTitle";
+import { PhaseBackgroundCrystals } from "./PhaseBackgroundCrystals";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -65,8 +66,9 @@ export function AboutSkillsSection({ onInspectProject }: AboutSkillsSectionProps
       ref={sectionRef}
       className="relative overflow-x-clip bg-background py-16 sm:py-24"
     >
+      <PhaseBackgroundCrystals variant="tentang" />
       <EdgeTitle label="Tentang" />
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
           {/* Left editorial column: About Me */}
           <div className="lg:col-span-5">

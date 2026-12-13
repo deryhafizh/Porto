@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { ChapterRail } from "@/components/portfolio/ChapterRail";
 import { ScrollCatCompanion } from "@/components/portfolio/ScrollCatCompanion";
+import { CrystalDepthJourney } from "@/components/portfolio/CrystalDepthJourney";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
@@ -81,6 +82,7 @@ function Index() {
       <div className="min-h-screen bg-background text-foreground">
         <Navbar activeSection={activeSection} />
         <ChapterRail activeSection={activeSection} />
+        <CrystalDepthJourney />
         <ScrollCatCompanion activeSection={activeSection} />
 
         <main id="konten-utama">

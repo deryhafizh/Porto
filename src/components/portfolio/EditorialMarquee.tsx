@@ -41,7 +41,7 @@ export function EditorialMarquee() {
       aria-label="Ringkasan profil dan fokus teknologi"
       className="marquee-wrap relative overflow-hidden border-y border-border/80 bg-surface py-4 select-none"
     >
-      <div className="marquee-track flex w-max items-center">
+      <div className="marquee-track relative z-10 flex w-max items-center">
         <MarqueeChunk />
         <MarqueeChunk hidden />
       </div>

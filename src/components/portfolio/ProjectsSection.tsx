@@ -9,6 +9,7 @@ import { ArrowUpRight, CheckCircle2, Code2, ExternalLink, Info, X } from "lucide
 import { projects, type ProjectCategory, type ProjectItem } from "@/data/portfolio";
 import { pauseSmoothScroll, resumeSmoothScroll } from "@/hooks/use-smooth-scroll";
 import { EdgeTitle } from "./EdgeTitle";
+import { PhaseBackgroundCrystals } from "./PhaseBackgroundCrystals";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -419,8 +420,9 @@ export function ProjectsSection({
       ref={sectionRef}
       className="relative overflow-x-clip bg-surface py-16 sm:py-24"
     >
+      <PhaseBackgroundCrystals variant="proyek" />
       <EdgeTitle label="Proyek" />
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8 xl:pl-16">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <p className="editorial-kicker">02 &middot; Proyek Pilihan</p>
