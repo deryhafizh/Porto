@@ -42,7 +42,13 @@ function Index() {
     if (typeof window === "undefined") return;
 
     const updateActive = () => {
-      const offset = 160;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable > 0 && window.scrollY >= scrollable - 24) {
+        setActiveSection("kontak");
+        return;
+      }
+
+      const offset = 140;
       let current = "beranda";
       for (const { id } of chapterItems) {
         const el = document.getElementById(id);
@@ -81,7 +87,7 @@ function Index() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-background text-foreground">
         <Navbar activeSection={activeSection} />
-        <ChapterRail activeSection={activeSection} />
+        <ChapterRail activeSection={activeSection} onSelectSection={setActiveSection} />
         <CrystalDepthJourney />
         <ScrollCatCompanion activeSection={activeSection} />
 

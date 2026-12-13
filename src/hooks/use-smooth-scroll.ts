@@ -19,6 +19,32 @@ export function resumeSmoothScroll() {
   }
 }
 
+// Programmatically scrolls to any section id with forced Lenis interrupt so repeated clicks
+// or clicks during active scroll inertia never silently fail.
+export function scrollToSection(id: string) {
+  if (typeof window === "undefined") return;
+  const cleanId = id.replace(/^#/, "");
+  const target = document.getElementById(cleanId);
+  if (!target) return;
+
+  const top =
+    cleanId === "beranda"
+      ? 0
+      : Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - 76));
+
+  const nextHash = `#${cleanId}`;
+  if (window.location.hash !== nextHash) {
+    window.history.replaceState(null, "", nextHash);
+  }
+
+  if (activeLenis) {
+    activeLenis.scrollTo(top, { immediate: false, force: true });
+  } else {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+  }
+}
+
 // Syncs Lenis smooth scrolling with GSAP's ticker so ScrollTrigger positions stay exact.
 export function useSmoothScroll() {
   useEffect(() => {

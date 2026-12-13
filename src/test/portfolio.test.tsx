@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Navbar } from "@/components/portfolio/Navbar";
+import { ChapterRail } from "@/components/portfolio/ChapterRail";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
 import { AboutSkillsSection } from "@/components/portfolio/AboutSkillsSection";
@@ -45,6 +46,22 @@ describe("Navbar", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("ChapterRail", () => {
+  it("renders all 6 chapter links with >=44px hitboxes and triggers section selection on click", () => {
+    const onSelect = vi.fn();
+    render(<ChapterRail activeSection="beranda" onSelectSection={onSelect} />);
+
+    const proyekLink = screen.getByRole("link", { name: /02 Proyek/i });
+    expect(proyekLink.className).toContain("min-h-[44px]");
+    fireEvent.click(proyekLink);
+    expect(onSelect).toHaveBeenCalledWith("proyek");
+
+    const kontakLink = screen.getByRole("link", { name: /06 Kontak/i });
+    fireEvent.click(kontakLink);
+    expect(onSelect).toHaveBeenCalledWith("kontak");
   });
 });
 

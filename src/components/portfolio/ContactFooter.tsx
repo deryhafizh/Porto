@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { AlertCircle, ArrowUp, Check, Copy, Github, Linkedin, Mail, Send } from "lucide-react";
 import { profile } from "@/data/portfolio";
+import { scrollToSection } from "@/hooks/use-smooth-scroll";
 import { WaveDivider } from "./WaveDivider";
 import { EdgeTitle } from "./EdgeTitle";
 import { EditorialMarquee } from "./EditorialMarquee";
@@ -396,6 +397,12 @@ export function ContactFooter() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <a
                 href="#beranda"
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  scrollToSection("beranda");
+                }}
                 aria-label="Kembali ke atas halaman"
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-accent-ink/30 bg-background px-3.5 py-2 text-xs font-semibold text-accent-ink transition-colors hover:border-accent-ink"
               >

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
-import { pauseSmoothScroll, resumeSmoothScroll } from "@/hooks/use-smooth-scroll";
+import { pauseSmoothScroll, resumeSmoothScroll, scrollToSection } from "@/hooks/use-smooth-scroll";
 import { BrandLogo } from "./BrandLogo";
 
 type NavbarProps = {
@@ -48,6 +48,18 @@ export function Navbar({ activeSection }: NavbarProps) {
     };
   }, [menuOpen]);
 
+  const handleAnchorClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (menuOpen) {
+      setMenuOpen(false);
+      window.requestAnimationFrame(() => scrollToSection(id));
+    } else {
+      scrollToSection(id);
+    }
+  };
+
   return (
     <header
       className={`sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
@@ -72,7 +84,7 @@ export function Navbar({ activeSection }: NavbarProps) {
         {/* Brand logo + Wordmark */}
         <a
           href="#beranda"
-          onClick={() => setMenuOpen(false)}
+          onClick={(e) => handleAnchorClick(e, "beranda")}
           className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-xl font-semibold italic tracking-[-0.015em] text-foreground transition-colors hover:text-accent-ink"
         >
           <BrandLogo size={36} className="brand-logo-mark" />
@@ -88,6 +100,7 @@ export function Navbar({ activeSection }: NavbarProps) {
                 <li key={item.id}>
                   <a
                     href={item.href}
+                    onClick={(e) => handleAnchorClick(e, item.id)}
                     aria-current={isActive ? "true" : undefined}
                     className={`nav-link-line inline-flex min-h-[44px] items-center whitespace-nowrap px-1 text-sm font-medium transition-colors ${
                       isActive
@@ -102,7 +115,11 @@ export function Navbar({ activeSection }: NavbarProps) {
             })}
           </ul>
 
-          <a href="#kontak" className="btn-pastel shrink-0 whitespace-nowrap !px-4 !py-2 !text-sm">
+          <a
+            href="#kontak"
+            onClick={(e) => handleAnchorClick(e, "kontak")}
+            className="btn-pastel shrink-0 whitespace-nowrap !px-4 !py-2 !text-sm"
+          >
             Hubungi Saya
           </a>
         </div>
@@ -143,7 +160,7 @@ export function Navbar({ activeSection }: NavbarProps) {
                   <li key={item.id}>
                     <a
                       href={item.href}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={(e) => handleAnchorClick(e, item.id)}
                       aria-current={isActive ? "true" : undefined}
                       className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2.5 text-base font-medium transition-colors ${
                         isActive
@@ -159,7 +176,11 @@ export function Navbar({ activeSection }: NavbarProps) {
             </ul>
 
             <div className="mt-4 pt-3 border-t border-border">
-              <a href="#kontak" onClick={() => setMenuOpen(false)} className="btn-pastel w-full">
+              <a
+                href="#kontak"
+                onClick={(e) => handleAnchorClick(e, "kontak")}
+                className="btn-pastel w-full"
+              >
                 Hubungi Saya
               </a>
             </div>
