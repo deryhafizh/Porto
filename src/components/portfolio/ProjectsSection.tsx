@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -6,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, CheckCircle2, Code2, ExternalLink, Info, X } from "lucide-react";
 import { projects, type ProjectCategory, type ProjectItem } from "@/data/portfolio";
+import { pauseSmoothScroll, resumeSmoothScroll } from "@/hooks/use-smooth-scroll";
 import { EdgeTitle } from "./EdgeTitle";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
@@ -171,36 +173,75 @@ function ProjectCard({
 
 function ProjectModal({ project, onClose }: { project: ProjectItem | null; onClose: () => void }) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const scrollBodyRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!project) return;
     const prevFocus = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    pauseSmoothScroll();
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
     closeBtnRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKeyDown);
 
+    // Prevent wheel events from chaining past modal scroll boundaries to the locked page behind.
+    const onWheel = (e: WheelEvent) => {
+      const bodyEl = scrollBodyRef.current;
+      if (!bodyEl || !bodyEl.contains(e.target as Node | null)) {
+        e.preventDefault();
+        return;
+      }
+      const atTop = bodyEl.scrollTop <= 0 && e.deltaY < 0;
+      const atBottom =
+        bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atBottom) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      resumeSmoothScroll();
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onWheel);
       prevFocus?.focus?.();
     };
-  }, [project, onClose]);
+  }, [project]);
 
-  return (
+  const modalNode = (
     <AnimatePresence>
       {project && (
         <motion.div
+          ref={backdropRef}
+          data-lenis-prevent
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={(e) => {
-            if (e.target === e.currentTarget) onClose();
+            if (e.target === e.currentTarget) onCloseRef.current();
           }}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-xs sm:p-6"
         >
@@ -208,13 +249,15 @@ function ProjectModal({ project, onClose }: { project: ProjectItem | null; onClo
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
+            data-lenis-prevent
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl sm:p-8"
+            className="relative flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4">
+            {/* Fixed modal header so title and close button remain reachable while scrolling */}
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border bg-background px-6 py-4 sm:px-8 sm:py-5">
               <div>
                 <p className="font-mono text-xs font-medium text-accent-ink">
                   {project.category} &middot; {project.year}
@@ -230,7 +273,7 @@ function ProjectModal({ project, onClose }: { project: ProjectItem | null; onClo
               <button
                 ref={closeBtnRef}
                 type="button"
-                onClick={onClose}
+                onClick={() => onCloseRef.current()}
                 aria-label="Tutup detail proyek"
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-border-strong hover:bg-surface"
               >
@@ -238,76 +281,89 @@ function ProjectModal({ project, onClose }: { project: ProjectItem | null; onClo
               </button>
             </div>
 
-            <div className="mt-5 overflow-hidden rounded-xl border border-border bg-tint">
-              <img
-                src={project.image}
-                alt={project.imageAlt}
-                width={1024}
-                height={640}
-                className="aspect-[16/10] w-full object-cover object-top"
-              />
-            </div>
+            {/* Dedicated natively scrollable modal body isolated from Lenis */}
+            <div
+              ref={scrollBodyRef}
+              data-lenis-prevent
+              data-modal-scroll-body
+              tabIndex={0}
+              aria-label={`Detail proyek ${project.name}`}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-6 py-5 focus:outline-none sm:px-8 sm:py-6"
+            >
+              <div className="overflow-hidden rounded-xl border border-border bg-tint">
+                <img
+                  src={project.image}
+                  alt={project.imageAlt}
+                  width={1024}
+                  height={640}
+                  className="aspect-[16/10] w-full object-cover object-top"
+                />
+              </div>
 
-            <p className="mt-5 text-sm leading-relaxed text-foreground sm:text-base">
-              {project.description}
-            </p>
+              <p className="mt-5 text-sm leading-relaxed text-foreground sm:text-base">
+                {project.description}
+              </p>
 
-            <div className="mt-5">
-              <h4 className="font-display text-sm font-semibold text-foreground">
-                Hal Utama yang Dibangun
-              </h4>
-              <ul className="mt-2.5 space-y-2">
-                {project.highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
+              <div className="mt-5">
+                <h4 className="font-display text-sm font-semibold text-foreground">
+                  Hal Utama yang Dibangun
+                </h4>
+                <ul className="mt-2.5 space-y-2">
+                  {project.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-muted-foreground"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-lg bg-tint px-2.5 py-1 font-mono text-xs font-medium text-accent-ink"
                   >
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-ink"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
+                    {tag}
+                  </span>
                 ))}
-              </ul>
-            </div>
+              </div>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-lg bg-tint px-2.5 py-1 font-mono text-xs font-medium text-accent-ink"
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pastel"
                 >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-5">
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pastel"
-              >
-                <span>Buka Live Demo</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline"
-              >
-                <Code2 className="h-4 w-4" aria-hidden="true" />
-                <span>Lihat Source Code</span>
-              </a>
+                  <span>Buka Live Demo</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline"
+                >
+                  <Code2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Lihat Source Code</span>
+                </a>
+              </div>
             </div>
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
   );
+
+  if (!mounted || typeof document === "undefined") return null;
+  return createPortal(modalNode, document.body);
 }
 
 export function ProjectsSection({

@@ -72,6 +72,10 @@ function Index() {
     }, 2800);
   }, []);
 
+  const handleCloseProject = useCallback(() => {
+    setSelectedProjectId(null);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-background text-foreground">
@@ -80,12 +84,12 @@ function Index() {
         <ScrollCatCompanion activeSection={activeSection} />
 
         <main id="konten-utama">
-          <Hero onSelectProject={handleInspectProject} />
+          <Hero />
           <ProjectsSection
             selectedProjectId={selectedProjectId}
             highlightedProjectId={highlightedProjectId}
             onOpenProject={setSelectedProjectId}
-            onCloseProject={() => setSelectedProjectId(null)}
+            onCloseProject={handleCloseProject}
           />
           <AboutSkillsSection onInspectProject={handleInspectProject} />
           <ExperienceSection />

@@ -3,6 +3,22 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+let activeLenis: Lenis | null = null;
+let scrollLockCount = 0;
+
+// Pauses Lenis smooth scroll while modals or drawers are open so inner containers scroll natively.
+export function pauseSmoothScroll() {
+  scrollLockCount += 1;
+  activeLenis?.stop();
+}
+
+export function resumeSmoothScroll() {
+  scrollLockCount = Math.max(0, scrollLockCount - 1);
+  if (scrollLockCount === 0) {
+    activeLenis?.start();
+  }
+}
+
 // Syncs Lenis smooth scrolling with GSAP's ticker so ScrollTrigger positions stay exact.
 export function useSmoothScroll() {
   useEffect(() => {
@@ -21,6 +37,11 @@ export function useSmoothScroll() {
       stopInertiaOnNavigate: true,
     });
 
+    activeLenis = lenis;
+    if (scrollLockCount > 0) {
+      lenis.stop();
+    }
+
     const onScroll = () => ScrollTrigger.update();
     lenis.on("scroll", onScroll);
 
@@ -37,6 +58,9 @@ export function useSmoothScroll() {
     return () => {
       lenis.off("scroll", onScroll);
       gsap.ticker.remove(onTick);
+      if (activeLenis === lenis) {
+        activeLenis = null;
+      }
       lenis.destroy();
     };
   }, []);

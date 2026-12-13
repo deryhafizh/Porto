@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
+import { pauseSmoothScroll, resumeSmoothScroll } from "@/hooks/use-smooth-scroll";
 
 type NavbarProps = {
   activeSection: string;
@@ -29,12 +30,14 @@ export function Navbar({ activeSection }: NavbarProps) {
     if (!menuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    pauseSmoothScroll();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      resumeSmoothScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
@@ -124,6 +127,7 @@ export function Navbar({ activeSection }: NavbarProps) {
         {menuOpen && (
           <motion.div
             id="mobile-navigation"
+            data-lenis-prevent
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}

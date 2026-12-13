@@ -43,17 +43,14 @@ describe("Navbar", () => {
 });
 
 describe("Hero", () => {
-  it("omits removed scroll and pause buttons and quick-opens project details", () => {
-    const onSelect = vi.fn();
-    render(<Hero onSelectProject={onSelect} />);
+  it("renders centered editorial hero and omits removed project card and CTA buttons", () => {
+    render(<Hero />);
 
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Halo, saya Dery Hafizh/i);
+    expect(screen.queryByText(/Karya yang Bisa Dicoba Langsung/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Lihat Proyek/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Hubungi Saya/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Jeda Gelombang/i })).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: /Gulir ke bagian Proyek Pilihan/i }),
-    ).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /The Trust Trap Guardian/i }));
-    expect(onSelect).toHaveBeenCalledWith("trust-trap-guardian");
   });
 });
 
@@ -101,7 +98,15 @@ describe("ProjectsSection", () => {
       />,
     );
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute("data-lenis-prevent");
+    const scrollBody = dialog.querySelector("[data-modal-scroll-body]");
+    expect(scrollBody).toBeInTheDocument();
+    expect(scrollBody).toHaveAttribute("data-lenis-prevent");
+    expect(scrollBody?.className).toContain("overflow-y-auto");
+    expect(scrollBody?.className).toContain("overscroll-contain");
+
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -131,10 +136,16 @@ describe("ExperienceSection", () => {
 });
 
 describe("ContactFooter", () => {
-  it("validates empty form fields, generates mailto draft, and omits Jeda animasi button", () => {
+  it("validates form, generates mailto draft, and omits footer nav links and Jeda animasi", () => {
     render(<ContactFooter />);
 
     expect(screen.queryByRole("button", { name: /Jeda animasi/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Tentang$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Proyek$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Keahlian$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Pengalaman$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Kontak$/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Kembali ke atas halaman/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Siapkan Pesan/i }));
     expect(screen.getByText(/Tuliskan nama Anda minimal 2 karakter/i)).toBeInTheDocument();

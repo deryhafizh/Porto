@@ -15,7 +15,7 @@ Website portofolio pribadi **Dery Hafizh Latief (Znt)**, mahasiswa S1 Informatik
 ## Struktur Halaman & Fitur Utama
 
 1. **Sticky Navbar & Floating Chapter Rail:** Navigasi sticky responsif dengan indikator progres gulir, laci menu mobile yang aksesibel (keyboard + `Escape`), serta rel navigasi bab di sisi kiri desktop lebar.
-2. **Hero Section & Gelombang SVG Berlapis:** Headline dengan animasi muncul per kata melalui GSAP `SplitText`, watermark kedalaman multi-plane parallax, kartu indeks karya yang langsung dapat diklik, serta 3 lapisan gelombang SVG semi-transparan yang mengalir halus.
+2. **Hero Section & Gelombang SVG Berlapis:** Komposisi editorial terpusat dengan animasi muncul per kata melalui GSAP `SplitText`, watermark kedalaman multi-plane parallax, serta 3 lapisan gelombang SVG semi-transparan yang mengalir halus.
 3. **Proyek Pilihan Interaktif:** Tangkapan layar nyata dari setiap aplikasi, filter kategori dengan transisi halus (`Semua`, `Web App`, `Python & Data`), efek 2.5D hover (`gsap.quickTo`), tombol **Live Demo** & **Source Code**, serta modal detail proyek yang aksesibel.
 4. **Tentang Saya & Keahlian Terbukti:** Profil singkat berdampingan dengan daftar keahlian terkategori yang bisa diklik untuk langsung melihat proyek nyata tempat teknologi tersebut digunakan.
 5. **Pengalaman & Pendidikan:** Timeline vertikal ringkas dengan garis progres gradasi pastel yang tergambar mengikuti progres scroll (`GSAP ScrollTrigger scrub`).

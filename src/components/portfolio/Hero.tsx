@@ -3,23 +3,17 @@ import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { profile, projects } from "@/data/portfolio";
+import { profile } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
-type HeroProps = {
-  onSelectProject: (projectId: string) => void;
-};
-
-export function Hero({ onSelectProject }: HeroProps) {
+export function Hero() {
   const uid = useId().replace(/:/g, "");
   const heroRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const depthTypeRef = useRef<HTMLDivElement>(null);
   const ribbonsRef = useRef<HTMLDivElement>(null);
-  const cardColRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
@@ -55,7 +49,7 @@ export function Hero({ onSelectProject }: HeroProps) {
         clearProps: "transform,opacity",
       });
 
-      // Multi-plane scroll parallax: depth watermark, silk ribbons, and foreground card glide at distinct speeds.
+      // Multi-plane scroll parallax: depth watermark and silk ribbons glide at distinct speeds.
       if (depthTypeRef.current) {
         gsap.to(depthTypeRef.current, {
           y: 56,
@@ -72,19 +66,6 @@ export function Hero({ onSelectProject }: HeroProps) {
       if (ribbonsRef.current) {
         gsap.to(ribbonsRef.current, {
           y: -26,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroEl,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1.1,
-          },
-        });
-      }
-
-      if (cardColRef.current) {
-        gsap.to(cardColRef.current, {
-          y: -18,
           ease: "none",
           scrollTrigger: {
             trigger: heroEl,
@@ -138,7 +119,7 @@ export function Hero({ onSelectProject }: HeroProps) {
     <section
       id="beranda"
       ref={heroRef}
-      className="relative overflow-x-clip bg-background pt-12 sm:pt-16 lg:pt-24"
+      className="relative overflow-x-clip bg-background pt-16 sm:pt-24 lg:pt-28"
     >
       {/* Plane 1: Depth-occluded giant editorial watermark sandwiched behind waves & content */}
       <div
@@ -233,114 +214,50 @@ export function Hero({ onSelectProject }: HeroProps) {
         </svg>
       </div>
 
-      {/* Plane 3: Foreground editorial copy & interactive quick-jump project card */}
-      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7 xl:pl-8">
-            <p data-hero-item className="editorial-kicker flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2 w-2 shrink-0 rotate-45 rounded-[1.5px]"
-                style={{ backgroundImage: "var(--gradient-pastel)" }}
-              />
-              <span>
-                {profile.university} &middot; {profile.major} &apos;25
-              </span>
-            </p>
+      {/* Plane 3: Centered sculptural editorial copy */}
+      <div className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">
+        <p
+          data-hero-item
+          className="editorial-kicker inline-flex items-center justify-center gap-2.5"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 shrink-0 rotate-45 rounded-[1.5px]"
+            style={{ backgroundImage: "var(--gradient-pastel)" }}
+          />
+          <span>
+            {profile.university} &middot; {profile.major} &apos;25
+          </span>
+        </p>
 
-            <h1
-              ref={headlineRef}
-              className="mt-5 font-display font-semibold tracking-[-0.025em] text-foreground"
-              style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.1rem)", lineHeight: 1.06 }}
-            >
-              Halo, saya Dery Hafizh.{" "}
-              <span className="italic font-medium text-accent-ink">Membangun ide</span> menjadi
-              produk web yang bersih dan fungsional.
-            </h1>
+        <h1
+          ref={headlineRef}
+          className="mx-auto mt-5 max-w-4xl font-display font-semibold tracking-[-0.025em] text-foreground"
+          style={{ fontSize: "clamp(2.4rem, 5.4vw, 4.25rem)", lineHeight: 1.08 }}
+        >
+          Halo, saya Dery Hafizh.{" "}
+          <span className="italic font-medium text-accent-ink">Membangun ide</span> menjadi produk
+          web yang bersih dan fungsional.
+        </h1>
 
-            <p
-              data-hero-item
-              className="mt-4 font-sans text-xs font-medium tracking-[0.22em] text-accent-ink sm:text-[13px]"
-            >
-              Web Development &nbsp;&middot;&nbsp; Data Exploration &nbsp;&middot;&nbsp; Clean
-              Interfaces
-            </p>
+        <p
+          data-hero-item
+          className="mt-5 font-sans text-xs font-medium tracking-[0.22em] text-accent-ink sm:text-[13px]"
+        >
+          Web Development &nbsp;&middot;&nbsp; Data Exploration &nbsp;&middot;&nbsp; Clean
+          Interfaces
+        </p>
 
-            <p
-              data-hero-item
-              className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
-            >
-              {profile.heroLead}
-            </p>
-
-            <div data-hero-item className="mt-8 flex flex-wrap items-center gap-3.5">
-              <a href="#proyek" className="btn-pastel">
-                <span>Lihat Proyek</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a href="#kontak" className="btn-outline">
-                <span>Hubungi Saya</span>
-              </a>
-            </div>
-          </div>
-
-          <aside
-            ref={cardColRef}
-            data-hero-item
-            aria-label="Ringkasan karya pilihan"
-            className="lg:col-span-5 lg:mt-4"
-          >
-            <div className="card-pastel corner-frame p-6 sm:p-7">
-              <div className="flex items-center justify-between border-b border-border pb-3.5">
-                <p className="font-display text-base font-semibold tracking-tight text-foreground">
-                  Karya yang Bisa Dicoba Langsung
-                </p>
-                <span className="font-mono text-xs text-accent-ink">
-                  {String(projects.length).padStart(2, "0")} proyek
-                </span>
-              </div>
-
-              <ul className="mt-3 divide-y divide-border/75">
-                {projects.map((project, idx) => (
-                  <li key={project.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectProject(project.id)}
-                      className="group flex min-h-[56px] w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:text-accent-ink"
-                    >
-                      <div className="flex min-w-0 items-baseline gap-3">
-                        <span className="font-mono text-xs text-accent-ink">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <div className="min-w-0">
-                          <span className="block truncate font-display text-base font-semibold text-foreground group-hover:text-accent-ink">
-                            {project.name}
-                          </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {project.category} &middot; {project.tags.slice(0, 2).join(", ")}
-                          </span>
-                        </div>
-                      </div>
-                      <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-ink"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              <p className="mt-3 border-t border-border/75 pt-3 text-xs leading-relaxed text-muted-foreground">
-                Klik judul di atas untuk langsung membuka detail proyek, atau gulir ke bawah untuk
-                melihat semuanya.
-              </p>
-            </div>
-          </aside>
-        </div>
+        <p
+          data-hero-item
+          className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+        >
+          {profile.heroLead}
+        </p>
       </div>
 
       {/* Flowing 3-layer pastel SVG wave transition */}
-      <div className="relative z-[2] mt-12 sm:mt-16">
+      <div className="relative z-[2] mt-16 sm:mt-20">
         <WaveDivider variant="hero" />
       </div>
     </section>

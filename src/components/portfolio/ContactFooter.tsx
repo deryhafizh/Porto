@@ -4,7 +4,7 @@ import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { AlertCircle, ArrowUp, Check, Copy, Github, Linkedin, Mail, Send } from "lucide-react";
-import { navItems, profile } from "@/data/portfolio";
+import { profile } from "@/data/portfolio";
 import { WaveDivider } from "./WaveDivider";
 import { EdgeTitle } from "./EdgeTitle";
 import { EditorialMarquee } from "./EditorialMarquee";
@@ -388,15 +388,6 @@ export function ContactFooter() {
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              {navItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className="inline-flex min-h-[44px] items-center font-medium text-foreground transition-colors hover:text-accent-ink"
-                >
-                  {item.label}
-                </a>
-              ))}
               <a
                 href="#beranda"
                 aria-label="Kembali ke atas halaman"
