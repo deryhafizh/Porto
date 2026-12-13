@@ -28,8 +28,12 @@ describe("Portfolio data hygiene", () => {
 });
 
 describe("Navbar", () => {
-  it("opens and closes the mobile menu with button click and Escape key", () => {
-    render(<Navbar activeSection="beranda" />);
+  it("opens and closes the mobile menu and renders GPU scroll progress bar", () => {
+    const { container } = render(<Navbar activeSection="beranda" />);
+    const progressBar = container.querySelector("[data-scroll-progress-bar]");
+    expect(progressBar).toBeInTheDocument();
+    expect(progressBar?.className).toContain("origin-left");
+
     const toggle = screen.getByRole("button", { name: /Buka menu navigasi/i });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
 
@@ -43,14 +47,22 @@ describe("Navbar", () => {
 });
 
 describe("Hero", () => {
-  it("renders centered editorial hero and omits removed project card and CTA buttons", () => {
-    render(<Hero />);
+  it("renders centered editorial hero, plunging purple crystal, and wave micro-bubbles", () => {
+    const { container } = render(<Hero />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Halo, saya Dery Hafizh/i);
     expect(screen.queryByText(/Karya yang Bisa Dicoba Langsung/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Lihat Proyek/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Hubungi Saya/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Jeda Gelombang/i })).not.toBeInTheDocument();
+
+    expect(container.querySelector("[data-hero-water-stage]")).toBeInTheDocument();
+    expect(container.querySelector("[data-hero-crystal]")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-ambient-bubble-dot]").length).toBeGreaterThanOrEqual(
+      12,
+    );
+    expect(container.querySelectorAll("[data-water-ripple]").length).toBe(2);
+    expect(container.querySelectorAll("[data-splash-drop]").length).toBeGreaterThanOrEqual(6);
   });
 });
 

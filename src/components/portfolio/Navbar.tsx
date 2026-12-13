@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
 import { pauseSmoothScroll, resumeSmoothScroll } from "@/hooks/use-smooth-scroll";
@@ -11,15 +11,20 @@ type NavbarProps = {
 export function Navbar({ activeSection }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 30,
+    mass: 0.25,
+    restDelta: 0.0005,
+  });
+  const progressScaleX = prefersReducedMotion ? scrollYProgress : smoothProgress;
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 18);
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(
-        scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0,
-      );
+      const nextScrolled = window.scrollY > 18;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -165,14 +170,18 @@ export function Navbar({ activeSection }: NavbarProps) {
         )}
       </AnimatePresence>
 
-      {/* Subtle scroll progress hairline */}
+      {/* GPU-composited spring-smoothed scroll progress hairline */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] bg-transparent"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2.5px] overflow-hidden bg-transparent"
       >
-        <div
-          className="h-full origin-left transition-[width] duration-100 ease-out"
-          style={{ width: `${progress}%`, backgroundImage: "var(--gradient-pastel)" }}
+        <motion.div
+          data-scroll-progress-bar
+          className="h-full w-full origin-left rounded-r-full"
+          style={{
+            scaleX: progressScaleX,
+            backgroundImage: "var(--gradient-pastel)",
+          }}
         />
       </div>
     </header>

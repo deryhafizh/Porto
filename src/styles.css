@@ -302,6 +302,49 @@
   }
 }
 
+@keyframes crystal-idle-float {
+  0%,
+  100% {
+    transform: translate3d(0, -5px, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes crystal-glint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes water-bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.75);
+  }
+  20% {
+    opacity: 0.78;
+  }
+  55% {
+    opacity: 0.65;
+    transform: translate3d(6px, -18px, 0) scale(1);
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-5px, -58px, 0) scale(0.85);
+  }
+}
+
 .wave-track-slow {
   animation: wave-flow-left 24s linear infinite;
   will-change: transform;
@@ -363,6 +406,22 @@
   transition: transform 200ms var(--ease-out-expo);
 }
 
+.crystal-idle-float {
+  animation: crystal-idle-float 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.crystal-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crystal-glint 3.2s ease-in-out infinite;
+}
+
+.water-bubble-dot {
+  animation: water-bubble-rise 6.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 /* Lenis smooth scroll base rules. */
 html.lenis,
 html.lenis body {
@@ -395,7 +454,10 @@ html.lenis body {
   .marquee-track,
   .cat-tail-idle,
   .cat-tail-fast,
-  .cat-eyes-blink {
+  .cat-eyes-blink,
+  .crystal-idle-float,
+  .crystal-glint,
+  .water-bubble-dot {
     animation: none !important;
   }
 

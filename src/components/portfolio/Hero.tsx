@@ -4,7 +4,7 @@ import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { profile } from "@/data/portfolio";
-import { WaveDivider } from "./WaveDivider";
+import { HeroCrystalPlunge } from "./HeroCrystalPlunge";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -52,7 +52,7 @@ export function Hero() {
       // Multi-plane scroll parallax: depth watermark and silk ribbons glide at distinct speeds.
       if (depthTypeRef.current) {
         gsap.to(depthTypeRef.current, {
-          y: 56,
+          y: 36,
           ease: "none",
           scrollTrigger: {
             trigger: heroEl,
@@ -119,27 +119,9 @@ export function Hero() {
     <section
       id="beranda"
       ref={heroRef}
-      className="relative overflow-x-clip bg-background pt-16 sm:pt-24 lg:pt-28"
+      className="relative overflow-x-clip bg-background pt-14 sm:pt-20 lg:pt-24"
     >
-      {/* Plane 1: Depth-occluded giant editorial watermark sandwiched behind waves & content */}
-      <div
-        ref={depthTypeRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-8 z-0 flex justify-center overflow-hidden select-none sm:bottom-12"
-      >
-        <span
-          className="font-display font-semibold tracking-[0.24em] text-transparent bg-clip-text opacity-[0.17]"
-          style={{
-            fontSize: "clamp(5.5rem, 18vw, 15rem)",
-            lineHeight: 0.9,
-            backgroundImage: "var(--gradient-pastel)",
-          }}
-        >
-          DERY
-        </span>
-      </div>
-
-      {/* Plane 2: Flowing ambient pastel silk wave ribbons */}
+      {/* Plane 1: Flowing ambient pastel silk wave ribbons */}
       <div
         ref={ribbonsRef}
         aria-hidden="true"
@@ -256,10 +238,8 @@ export function Hero() {
         </p>
       </div>
 
-      {/* Flowing 3-layer pastel SVG wave transition */}
-      <div className="relative z-[2] mt-16 sm:mt-20">
-        <WaveDivider variant="hero" />
-      </div>
+      {/* Layered DERY watermark, micro-bubbles, plunging purple crystal, and 3-layer pastel waves */}
+      <HeroCrystalPlunge depthTypeRef={depthTypeRef} />
     </section>
   );
 }
