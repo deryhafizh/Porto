@@ -29,8 +29,9 @@ describe("Portfolio data hygiene", () => {
 });
 
 describe("Navbar", () => {
-  it("opens and closes the mobile menu and renders GPU scroll progress bar", () => {
+  it("opens and closes the mobile menu, renders DH brand logo, and GPU scroll progress bar", () => {
     const { container } = render(<Navbar activeSection="beranda" />);
+    expect(container.querySelector("[data-brand-logo]")).toBeInTheDocument();
     const progressBar = container.querySelector("[data-scroll-progress-bar]");
     expect(progressBar).toBeInTheDocument();
     expect(progressBar?.className).toContain("origin-left");
@@ -69,9 +70,10 @@ describe("Hero", () => {
 });
 
 describe("CrystalDepthJourney", () => {
-  it("renders full-page plunging purple crystal with orbital micro-bubbles", () => {
+  it("renders full-page plunging purple crystal with anti-flash reveal wrapper and orbital bubbles", () => {
     const { container } = render(<CrystalDepthJourney />);
     expect(container.querySelector("[data-crystal-journey]")).toBeInTheDocument();
+    expect(container.querySelector("[data-crystal-reveal]")).toBeInTheDocument();
     expect(container.querySelector("[data-hero-crystal]")).toBeInTheDocument();
     expect(container.querySelectorAll("[data-crystal-orbit-bubble]").length).toBe(5);
   });
@@ -164,9 +166,10 @@ describe("ExperienceSection", () => {
 });
 
 describe("ContactFooter", () => {
-  it("validates form, generates mailto draft, and omits footer nav links and Jeda animasi", () => {
-    render(<ContactFooter />);
+  it("validates form, generates mailto draft, shows DH brand logo, and omits footer nav links", () => {
+    const { container } = render(<ContactFooter />);
 
+    expect(container.querySelector("[data-brand-logo]")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Jeda animasi/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Tentang$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Proyek$/i })).not.toBeInTheDocument();

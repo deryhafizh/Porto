@@ -40,12 +40,18 @@ const orbitBubbles: readonly OrbitBubble[] = [
 export function CrystalDepthJourney() {
   const uid = useId().replace(/:/g, "");
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const revealRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
+      const revealEl = revealRef.current;
       const trackEl = trackRef.current;
-      if (typeof window === "undefined" || !trackEl) return;
+      if (typeof window === "undefined" || !revealEl || !trackEl) return;
+
+      let cancelled = false;
+      let rafId: number | null = null;
+      let fallbackTimer: number | null = null;
 
       const getStartY = () => {
         const anchor = document.getElementById("crystal-hero-anchor");
@@ -72,11 +78,15 @@ export function CrystalDepthJourney() {
 
       const getMidOpacity = () => (window.innerWidth < 1024 ? 0.46 : 0.84);
 
-      // Reduced motion: place crystal serenely at the Hero horizon anchor without scroll travel.
+      // Reduced motion: synchronously lock at Hero anchor before revealing with zero jump.
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(trackEl, { x: 0, y: getStartY(), scale: 1, opacity: 1 });
+        gsap.set(revealEl, { opacity: 1 });
         return;
       }
+
+      // Position synchronously before first paint so the crystal never flashes at top (y = 0).
+      gsap.set(trackEl, { x: 0, y: getStartY(), rotation: 0, scale: 1.08, opacity: 1 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -205,6 +215,36 @@ export function CrystalDepthJourney() {
           },
           0.82,
         );
+
+      // Wait briefly for webfont layout + ScrollTrigger sync (including restored scrollY on refresh),
+      // then reveal smoothly at its locked destination so it never flashes at top (y = 0).
+      let revealed = false;
+      const revealLockedCrystal = () => {
+        if (cancelled || revealed) return;
+        revealed = true;
+        ScrollTrigger.refresh();
+        rafId = window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          gsap.to(revealEl, {
+            opacity: 1,
+            duration: 0.34,
+            ease: "power2.out",
+          });
+        });
+      };
+
+      if (document.fonts && document.fonts.status !== "loaded") {
+        fallbackTimer = window.setTimeout(revealLockedCrystal, 140);
+        document.fonts.ready.then(revealLockedCrystal).catch(revealLockedCrystal);
+      } else {
+        revealLockedCrystal();
+      }
+
+      return () => {
+        cancelled = true;
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      };
     },
     { scope: wrapperRef },
   );
@@ -216,7 +256,7 @@ export function CrystalDepthJourney() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[4] overflow-hidden select-none"
     >
-      <div className="flex w-full justify-center">
+      <div ref={revealRef} data-crystal-reveal className="flex w-full justify-center opacity-0">
         <div ref={trackRef} data-hero-crystal className="relative will-change-transform">
           <div className="crystal-idle-float relative">
             {/* Accompanying tiny bubble dots trailing the crystal across all underwater phases */}

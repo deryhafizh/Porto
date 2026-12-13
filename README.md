@@ -14,7 +14,7 @@ Website portofolio pribadi **Dery Hafizh Latief (Znt)**, mahasiswa S1 Informatik
 
 ## Struktur Halaman & Fitur Utama
 
-1. **Sticky Navbar & Floating Chapter Rail:** Navigasi sticky responsif dengan indikator progres gulir GPU (`scaleX` + Motion spring) yang sangat mulus, laci menu mobile yang aksesibel (keyboard + `Escape`), serta rel navigasi bab di sisi kiri desktop lebar.
+1. **Logo DH Crystal Cat, Sticky Navbar & Chapter Rail:** Emblem vektor monogram **DH** bertema kristal ungu dan kucing di Navbar, Footer, serta favicon (`public/favicon.svg` & `public/logo-dh.svg`), navigasi sticky dengan indikator progres gulir GPU (`scaleX` + Motion spring), laci menu mobile yang aksesibel (keyboard + `Escape`), serta rel bab di sisi kiri desktop lebar.
 2. **Hero Section, Perjalanan Kristal Ungu & Kristal Latar Tiap Fase:** Komposisi editorial terpusat dengan GSAP `SplitText`, watermark kedalaman `DERY` bergelombang dengan gelembung titik kecil, serta kristal ungu berfaset utama yang melayang tenang di awal lalu menyelam perlahan masuk ke gelombang air (disertai riak SVG elips & percikan) dan terus terlihat mengambang melintasi setiap fase (`Proyek`, `Tentang & Keahlian`, `Pengalaman`, hingga `Kontak & Footer`) ditemani kristal-kristal latar mengambang di tiap fase.
 3. **Proyek Pilihan Interaktif:** Tangkapan layar nyata dari setiap aplikasi, filter kategori dengan transisi halus (`Semua`, `Web App`, `Python & Data`), efek 2.5D hover (`gsap.quickTo`), tombol **Live Demo** & **Source Code**, serta modal detail proyek yang aksesibel.
 4. **Tentang Saya & Keahlian Terbukti:** Profil singkat berdampingan dengan daftar keahlian terkategori yang bisa diklik untuk langsung melihat proyek nyata tempat teknologi tersebut digunakan.

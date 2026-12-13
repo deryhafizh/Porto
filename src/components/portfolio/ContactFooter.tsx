@@ -9,6 +9,7 @@ import { WaveDivider } from "./WaveDivider";
 import { EdgeTitle } from "./EdgeTitle";
 import { EditorialMarquee } from "./EditorialMarquee";
 import { PhaseBackgroundCrystals } from "./PhaseBackgroundCrystals";
+import { BrandLogo } from "./BrandLogo";
 
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger);
 
@@ -379,14 +380,17 @@ export function ContactFooter() {
         <WaveDivider variant="footer" />
         <div className="bg-tint">
           <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-10 pb-24 sm:flex-row sm:items-center sm:justify-between sm:py-10 sm:pr-24 sm:pl-8 xl:pr-8 xl:pl-16">
-            <div>
-              <p className="font-display text-lg font-semibold italic text-foreground">
-                {profile.name}
-              </p>
-              <p className="mt-1 text-xs font-medium text-accent-ink">
-                &copy; {new Date().getFullYear()} {profile.university} &middot; {profile.major}{" "}
-                &apos;25
-              </p>
+            <div className="flex items-center gap-3">
+              <BrandLogo size={34} />
+              <div>
+                <p className="font-display text-lg font-semibold italic text-foreground">
+                  {profile.name}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-accent-ink">
+                  &copy; {new Date().getFullYear()} {profile.university} &middot; {profile.major}{" "}
+                  &apos;25
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">

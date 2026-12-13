@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { Menu, X } from "lucide-react";
 import { navItems, profile } from "@/data/portfolio";
 import { pauseSmoothScroll, resumeSmoothScroll } from "@/hooks/use-smooth-scroll";
+import { BrandLogo } from "./BrandLogo";
 
 type NavbarProps = {
   activeSection: string;
@@ -68,17 +69,13 @@ export function Navbar({ activeSection }: NavbarProps) {
         aria-label="Navigasi utama"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"
       >
-        {/* Wordmark */}
+        {/* Brand logo + Wordmark */}
         <a
           href="#beranda"
           onClick={() => setMenuOpen(false)}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-xl font-semibold italic tracking-[-0.015em] text-foreground transition-colors hover:text-accent-ink"
+          className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-xl font-semibold italic tracking-[-0.015em] text-foreground transition-colors hover:text-accent-ink"
         >
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rotate-45 rounded-[2px]"
-            style={{ backgroundImage: "var(--gradient-pastel)" }}
-          />
+          <BrandLogo size={36} className="brand-logo-mark" />
           <span>{profile.shortName}</span>
         </a>
 

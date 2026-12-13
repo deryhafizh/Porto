@@ -426,6 +426,16 @@
   transition: transform 200ms var(--ease-out-expo);
 }
 
+.brand-logo-mark {
+  transition: transform 220ms var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .brand-logo-mark {
+    transform: translateY(-1px) scale(1.06);
+  }
+}
+
 .crystal-idle-float {
   animation: crystal-idle-float 4.8s ease-in-out infinite;
   will-change: transform;
